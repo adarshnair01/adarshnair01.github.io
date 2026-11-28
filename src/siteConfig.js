@@ -9,7 +9,7 @@ export const LINKS = {
     linkedin: 'https://www.linkedin.com/in/adarshnair01',
     instagram: 'https://www.instagram.com/adarshnair01/',
     email: 'mailto:adarshnair01@gmail.com',
-    blog: 'https://adarshnair.online/blog/',
+    blog: 'https://adarshnair.in/blog/',
     travel: 'https://adarshnair.in/travel/',
-    books: 'https://adarshnair.online/books/',
+    books: 'https://adarshnair.in/books/',
 };
