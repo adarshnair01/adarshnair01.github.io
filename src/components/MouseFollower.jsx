@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
-// Soft starlight glow that follows the cursor, with a small red/green/gold
-// firework burst on click. Only runs on devices with a fine pointer (mouse)
-// and when the visitor hasn't asked for reduced motion.
-// Everything is drawn on one canvas, so mouse movement never re-renders React.
+// Crisp manga ink-ring cursor follower with comic star/slash burst on click.
+// Runs on a single canvas so pointer movement never triggers React re-renders.
 
-const BURST_COLORS = ['#d4243b', '#1f8a55', '#f0c34e'];
+const BURST_COLORS = ['#e62429', '#ffbe0b', '#00c2ff', '#111115'];
 
 const useFancyCursorEnabled = () => {
     const query = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
@@ -41,21 +39,38 @@ const MouseFollower = () => {
 
         const onMove = (e) => {
             mouse.x = e.clientX; mouse.y = e.clientY;
-            if (Math.random() > 0.8) {
-                particles.push({ x: e.clientX, y: e.clientY, vx: 0, vy: 0.4, life: 1, decay: 0.02, r: Math.random() * 2 + 1, color: '#f4f7fc' });
+            if (Math.random() > 0.84) {
+                particles.push({
+                    x: e.clientX,
+                    y: e.clientY,
+                    vx: (Math.random() - 0.5) * 0.6,
+                    vy: (Math.random() - 0.5) * 0.6,
+                    life: 1,
+                    decay: 0.035,
+                    r: Math.random() * 2.2 + 1,
+                    color: Math.random() > 0.5 ? '#111115' : '#e62429',
+                    type: 'dot',
+                });
             }
         };
 
         const onDown = (e) => {
             mouse.down = true;
-            for (let i = 0; i < 12; i++) {
-                const angle = (Math.PI * 2 * i) / 12;
-                const speed = Math.random() * 1.5 + 1.5;
+            // Comic impact burst: sharp spikes + ink diamonds
+            for (let i = 0; i < 10; i++) {
+                const angle = (Math.PI * 2 * i) / 10 + Math.random() * 0.25;
+                const speed = Math.random() * 2.5 + 2.2;
                 particles.push({
-                    x: e.clientX, y: e.clientY,
-                    vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-                    life: 1, decay: 0.03, r: Math.random() * 2.5 + 1.5,
+                    x: e.clientX,
+                    y: e.clientY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 1,
+                    decay: 0.04,
+                    r: Math.random() * 4 + 3,
+                    angle,
                     color: BURST_COLORS[i % BURST_COLORS.length],
+                    type: i % 2 === 0 ? 'slash' : 'diamond',
                 });
             }
         };
@@ -64,34 +79,64 @@ const MouseFollower = () => {
         const draw = () => {
             ctx.clearRect(0, 0, w, h);
 
-            // Glow eases toward the pointer
             mouse.gx += (mouse.x - mouse.gx) * 0.35;
             mouse.gy += (mouse.y - mouse.gy) * 0.35;
-            const radius = mouse.down ? 22 : 14;
-            const g = ctx.createRadialGradient(mouse.gx, mouse.gy, 0, mouse.gx, mouse.gy, radius);
-            g.addColorStop(0, mouse.down ? 'rgba(240,195,78,0.9)' : 'rgba(255,255,255,0.75)');
-            g.addColorStop(1, 'rgba(169,212,245,0)');
-            ctx.fillStyle = g;
-            ctx.beginPath();
-            ctx.arc(mouse.gx, mouse.gy, radius, 0, Math.PI * 2);
-            ctx.fill();
+
+            if (mouse.gx > -50) {
+                const radius = mouse.down ? 16 : 11;
+                ctx.save();
+                ctx.strokeStyle = mouse.down ? '#e62429' : 'rgba(17, 17, 21, 0.5)';
+                ctx.lineWidth = mouse.down ? 2.5 : 1.5;
+                ctx.beginPath();
+                ctx.arc(mouse.gx, mouse.gy, radius, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Tiny ink crosshair ticks
+                if (mouse.down) {
+                    ctx.beginPath();
+                    ctx.moveTo(mouse.gx - radius - 4, mouse.gy);
+                    ctx.lineTo(mouse.gx - radius + 2, mouse.gy);
+                    ctx.moveTo(mouse.gx + radius - 2, mouse.gy);
+                    ctx.lineTo(mouse.gx + radius + 4, mouse.gy);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
 
             particles = particles.filter((p) => p.life > 0);
-            if (particles.length > 80) particles.splice(0, particles.length - 80);
+            if (particles.length > 75) particles.splice(0, particles.length - 75);
+
             for (const p of particles) {
-                p.x += p.vx; p.y += p.vy;
-                p.vx *= 0.95; p.vy *= 0.95;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vx *= 0.93;
+                p.vy *= 0.93;
                 p.life -= p.decay;
+
+                ctx.save();
                 ctx.globalAlpha = Math.max(p.life, 0);
                 ctx.fillStyle = p.color;
-                ctx.shadowColor = p.color;
-                ctx.shadowBlur = 8;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.strokeStyle = p.color;
+
+                if (p.type === 'slash') {
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.angle);
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(-p.r * 1.4, 0);
+                    ctx.lineTo(p.r * 1.4, 0);
+                    ctx.stroke();
+                } else if (p.type === 'diamond') {
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(Math.PI / 4);
+                    ctx.fillRect(-p.r * 0.5, -p.r * 0.5, p.r, p.r);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
             }
-            ctx.globalAlpha = 1;
-            ctx.shadowBlur = 0;
 
             raf = requestAnimationFrame(draw);
         };

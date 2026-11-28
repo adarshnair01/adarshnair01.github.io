@@ -10,6 +10,6 @@ export const LINKS = {
     instagram: 'https://www.instagram.com/adarshnair01/',
     email: 'mailto:adarshnair01@gmail.com',
     blog: 'https://adarshnair.online/blog/',
-    travel: 'https://adarshnair.in/',
+    travel: 'https://adarshnair.in/travel/',
     books: 'https://adarshnair.online/books/',
 };

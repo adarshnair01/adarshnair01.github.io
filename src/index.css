@@ -3,13 +3,12 @@
 @tailwind utilities;
 
 :root {
-  /* RGB channels so Tailwind opacity modifiers work */
-  --primary: 212 36 59;       /* holly red  #d4243b */
-  --secondary: 240 195 78;    /* gold       #f0c34e */
-  --bg-primary: 10 19 36;     /* night      #0a1324 */
-  --bg-secondary: 22 35 63;   /* card       #16233f */
-  --text-main: 236 242 251;   /* snow white */
-  --text-muted: 160 178 207;  /* frosted grey-blue */
+  --primary: 230 36 41;       /* crimson   #e62429 */
+  --secondary: 255 190 11;    /* manga gold #ffbe0b */
+  --bg-primary: 247 243 233;  /* manga paper #f7f3e9 */
+  --bg-secondary: 255 253 248;/* panel white #fffdf8 */
+  --text-main: 17 17 21;      /* sumi ink  #111115 */
+  --text-muted: 75 80 94;     /* slate ink #4b505e */
 }
 
 @layer base {
@@ -18,99 +17,122 @@
   }
 
   body {
-    @apply bg-background text-text-main font-sans overflow-x-hidden;
-    cursor: url("/candy-cane-cursor.svg") 4 4, auto;
+    @apply bg-paper text-ink font-sans overflow-x-hidden antialiased;
+    background-image:
+      radial-gradient(rgba(17, 17, 21, 0.055) 1px, transparent 1px),
+      linear-gradient(to right, rgba(17, 17, 21, 0.025) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(17, 17, 21, 0.025) 1px, transparent 1px);
+    background-size: 16px 16px, 64px 64px, 64px 64px;
   }
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-display;
   }
-  /* Keep the familiar hand cursor on anything clickable */
+
   a, button, [role="button"], summary, label[for] {
     cursor: pointer;
   }
 
-  /* Visible keyboard focus everywhere */
   :focus-visible {
-    outline: 2px solid #f0c34e;
+    outline: 3px solid #e62429;
     outline-offset: 3px;
   }
 }
 
 @layer components {
-  .section-eyebrow {
-    @apply font-sans font-semibold text-gold/80 tracking-[0.3em] uppercase text-xs md:text-sm;
+  .manga-panel {
+    @apply bg-paper-card border-[3px] border-ink shadow-manga relative transition-all duration-200;
   }
 
-  .frost-card {
-    @apply bg-night-card/80 border border-frost/15 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.45)] relative backdrop-blur-sm;
+  .manga-panel-hover {
+    @apply manga-panel hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-manga-lg;
   }
 
-  /* Snow cap that sits on the top edge of a card */
-  .snow-cap {
-    @apply relative;
-  }
-  .snow-cap::before {
-    content: '';
-    position: absolute;
-    left: -2px;
-    right: -2px;
-    top: -10px;
-    height: 20px;
-    border-radius: 12px 12px 6px 6px;
-    background:
-      radial-gradient(ellipse 14% 70% at 12% 100%, #f4f7fc 98%, transparent 100%),
-      radial-gradient(ellipse 18% 90% at 34% 100%, #f4f7fc 98%, transparent 100%),
-      radial-gradient(ellipse 15% 75% at 58% 100%, #f4f7fc 98%, transparent 100%),
-      radial-gradient(ellipse 20% 95% at 84% 100%, #f4f7fc 98%, transparent 100%),
-      linear-gradient(#f4f7fc, #f4f7fc) bottom / 100% 10px no-repeat;
-    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
-    pointer-events: none;
-    z-index: 5;
+  .manga-panel-dark {
+    @apply bg-panel-grey text-paper-card border-[3px] border-ink shadow-manga-red relative;
   }
 
-  /* Candy-cane stripe band */
-  .candy-stripe {
-    background: repeating-linear-gradient(-45deg, #d4243b 0 10px, #f4f7fc 10px 20px);
+  .manga-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-7 py-3 bg-crimson text-paper-card font-display font-bold uppercase tracking-wider text-sm border-[3px] border-ink shadow-manga-sm transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-manga active:translate-x-0.5 active:translate-y-0.5 active:shadow-none;
   }
 
-  /* Letter paper for the project modal */
-  .letter-paper {
-    background-color: #fbf4e4;
-    background-image:
-      repeating-linear-gradient(0deg, rgba(43, 29, 20, 0.06) 0 1px, transparent 1px 30px),
-      radial-gradient(ellipse at 15% 20%, rgba(240, 195, 78, 0.18), transparent 60%);
+  .manga-btn-gold {
+    @apply inline-flex items-center justify-center gap-2 px-7 py-3 bg-manga-gold text-ink font-display font-bold uppercase tracking-wider text-sm border-[3px] border-ink shadow-manga-sm transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-manga active:translate-x-0.5 active:translate-y-0.5 active:shadow-none;
+  }
+
+  .manga-btn-light {
+    @apply inline-flex items-center justify-center gap-2 px-7 py-3 bg-paper-card text-ink font-display font-bold uppercase tracking-wider text-sm border-[3px] border-ink shadow-manga-sm transition-all duration-150 hover:bg-ink hover:text-paper-card hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-manga-red active:translate-x-0.5 active:translate-y-0.5 active:shadow-none;
+  }
+
+  /* Ben-Day Halftone Dot Screentone */
+  .halftone-dots {
+    background-image: radial-gradient(rgba(17, 17, 21, 0.16) 1.3px, transparent 1.3px);
+    background-size: 7px 7px;
+  }
+
+  .halftone-dots-light {
+    background-image: radial-gradient(rgba(255, 253, 248, 0.16) 1.3px, transparent 1.3px);
+    background-size: 7px 7px;
+  }
+
+  .halftone-dots-red {
+    background-image: radial-gradient(rgba(230, 36, 41, 0.22) 1.4px, transparent 1.4px);
+    background-size: 7px 7px;
+  }
+
+  /* Radial Manga Speed Lines */
+  .speed-lines {
+    background-image: repeating-conic-gradient(
+      from 0deg at 50% 50%,
+      rgba(17, 17, 21, 0.08) 0deg 1.4deg,
+      transparent 1.4deg 6deg
+    );
+  }
+
+  .speed-lines-light {
+    background-image: repeating-conic-gradient(
+      from 0deg at 50% 50%,
+      rgba(255, 253, 248, 0.1) 0deg 1.5deg,
+      transparent 1.5deg 6.5deg
+    );
+  }
+
+  /* Classic Manga Hatch / Diagonal Accent Stripe */
+  .manga-stripe {
+    background: repeating-linear-gradient(
+      -45deg,
+      #111115 0 8px,
+      #ffbe0b 8px 16px
+    );
+  }
+
+  .manga-stripe-red {
+    background: repeating-linear-gradient(
+      -45deg,
+      #e62429 0 8px,
+      #111115 8px 16px
+    );
   }
 }
 
-/* Scrollbar */
+/* Custom Manga Ink Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0a1324;
+  background: #eae3d2;
+  border-left: 2px solid #111115;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2a3b60;
-  border-radius: 4px;
+  background: #111115;
+  border: 2px solid #eae3d2;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--primary));
+  background: #e62429;
 }
-
-/* Sparkles rising from skill bars on hover */
-@keyframes sparkle-rise {
-  0% { bottom: 0; transform: translateX(0); opacity: 0; }
-  50% { opacity: 1; }
-  100% { bottom: 100%; transform: translateX(-5px); opacity: 0; }
-}
-
-.animate-sparkle-1 { animation: sparkle-rise 1.5s infinite ease-in; }
-.animate-sparkle-2 { animation: sparkle-rise 2s infinite ease-in; }
-.animate-sparkle-3 { animation: sparkle-rise 2.5s infinite ease-in; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

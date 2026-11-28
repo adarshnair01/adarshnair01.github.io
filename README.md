@@ -1,11 +1,9 @@
-# adarshnair.online
+# adarshnair.in
 
 Personal portfolio of **Adarsh Nair**, Data Science Manager & ML Engineer.
-Live at **https://adarshnair.online**.
+Live at **https://adarshnair.in**.
 
-Built with React 19, Vite, Tailwind CSS and Framer Motion. The current look is a
-Christmas & New Year theme: falling snow, fairy lights, a New Year countdown, and a
-few small games.
+Built with React 19, Vite, Tailwind CSS and Framer Motion in an interactive manga & anime visual theme featuring custom character poses, cursor-tracking standees, comic panels, and mini-games.
 
 ## Run locally
 
@@ -27,7 +25,9 @@ publishes `dist/` to the `gh-pages` branch (GitHub Pages, custom domain via `pub
 |---|---|
 | Links (GitHub, LinkedIn, email, résumé) | `src/siteConfig.js` |
 | Colours and fonts | `tailwind.config.js`, `src/index.css`, `index.html` (font link) |
-| Shared decorations (snow, lights, baubles, countdown) | `src/components/Festive.jsx` |
+| Manga UI primitives (headings, speech bubbles, SFX, backdrop) | `src/components/MangaUI.jsx` |
+| Cursor-tracking pose hook | `src/hooks/useCursorFollow.js` |
+| Character expression presets | `src/data/characterExpressions.js` |
 | Page sections | `src/components/` (`Hero`, `About`, `Experience`, `Projects`, `QuickGames`, `Footer`) |
 | Mini-games | `src/components/games/` |
 | SEO, link-preview tags, structured data | `index.html`, `public/og-image.jpg`, `public/sitemap.xml` |

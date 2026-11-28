@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import ProjectHUD from './ProjectHUD';
-import { Gift } from 'lucide-react';
-import { FestiveHeading } from './Festive';
+import { Crosshair, ArrowRight } from 'lucide-react';
+import { MangaHeading } from './MangaUI';
 
 const Projects = () => {
     const [selectedProject, setSelectedProject] = useState(null);
@@ -89,32 +89,41 @@ const Projects = () => {
 
     return (
         <section id="projects" className="py-24 bg-transparent relative">
-            <div className="container mx-auto px-4">
-                <FestiveHeading
-                    eyebrow="Chapter Three"
+            <div className="container mx-auto px-2 sm:px-4">
+                <MangaHeading
+                    chapter="CHAPTER 03"
+                    kana="ミッション記録"
                     title="Featured Projects"
-                    script="presents under the tree"
-                    subtitle="Pick a gift to unwrap the full story"
+                    subtitle="Select any mission panel to open the full technical dossier"
                 />
 
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {projects.map((project, index) => {
-                        const ribbon = ['bg-holly', 'bg-gold', 'bg-pine'][index % 3];
+                        const topBar = ['bg-crimson', 'bg-manga-gold', 'bg-ink'][index % 3];
+                        const barText = index === 1 ? 'text-ink' : 'text-paper-card';
                         return (
                             <motion.button
                                 type="button"
                                 key={project.id}
-                                initial={{ opacity: 0, y: 30 }}
+                                initial={{ opacity: 0, y: 28 }}
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
-                                transition={{ delay: index * 0.1 }}
+                                transition={{ delay: index * 0.08 }}
                                 onClick={() => setSelectedProject(project)}
-                                className="group text-left bg-night-card rounded-2xl border border-frost/15 hover:border-gold transition-all duration-300 hover:shadow-[0_0_35px_rgba(240,195,78,0.25)] hover:-translate-y-1 relative snow-cap"
+                                className="group text-left manga-panel-hover flex flex-col overflow-hidden"
                             >
-                                {/* Bow on top of the gift */}
-                                <span className="absolute -top-5 left-1/2 -translate-x-1/2 z-20 text-3xl group-hover:scale-125 group-hover:rotate-12 transition-transform" aria-hidden="true">🎀</span>
+                                {/* Mission Header Ribbon */}
+                                <div className={`w-full px-4 py-2 ${topBar} ${barText} border-b-[3px] border-ink flex items-center justify-between`}>
+                                    <span className="font-mono text-xs font-bold uppercase tracking-widest flex items-center gap-1.5">
+                                        <Crosshair size={13} /> MISSION 0{index + 1}
+                                    </span>
+                                    <span className="font-mono text-[10px] font-bold opacity-85">
+                                        {project.id}
+                                    </span>
+                                </div>
 
-                                <div className="h-52 w-full overflow-hidden relative rounded-t-2xl">
+                                {/* Preview Artwork with Comic Halftone Overlay */}
+                                <div className="h-52 w-full overflow-hidden relative border-b-[3px] border-ink bg-ink">
                                     <img
                                         src={project.image}
                                         alt={project.title}
@@ -122,32 +131,50 @@ const Projects = () => {
                                         height="1024"
                                         loading="lazy"
                                         decoding="async"
-                                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 opacity-85 group-hover:opacity-100"
+                                        className="w-full h-full object-cover transition-all duration-500 group-hover:scale-110 contrast-110 saturate-90 group-hover:saturate-110"
                                     />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-night-card via-night-card/20 to-transparent"></div>
-                                    {/* Ribbon across the box */}
-                                    <span className={`absolute inset-y-0 left-1/2 -translate-x-1/2 w-4 ${ribbon} opacity-80 group-hover:opacity-0 transition-opacity duration-500`} aria-hidden="true" />
+                                    <div className="absolute inset-0 halftone-dots opacity-25 group-hover:opacity-0 transition-opacity pointer-events-none" aria-hidden="true" />
+                                    <div className="absolute bottom-2 right-2 bg-manga-gold border-2 border-ink px-2 py-0.5 font-manga text-sm tracking-wider text-ink shadow-[2px_2px_0_#111115]">
+                                        {project.metrics[0].value} {project.metrics[0].label}
+                                    </div>
                                 </div>
 
-                                <div className="p-6 relative">
-                                    <div className="text-[11px] text-gold mb-2 font-bold tracking-widest uppercase flex items-center gap-2">
-                                        <Gift size={12} /> Gift No. {index + 1}
-                                    </div>
-                                    <h3 className="text-2xl font-bold text-snow mb-2 group-hover:text-gold transition-colors">{project.title}</h3>
-                                    {project.note && <p className="text-xs text-frost/80 mb-2">{project.note}</p>}
-                                    <p className="text-text-muted mb-4 text-sm line-clamp-3 leading-relaxed">{project.desc}</p>
-                                    <div className="flex flex-wrap gap-2">
-                                        {project.tags.slice(0, 3).map(tag => (
-                                            <span key={tag} className="px-2 py-1 text-[10px] font-bold text-frost bg-frost/10 rounded-full border border-frost/20 group-hover:border-gold/40 group-hover:text-gold transition-all">
-                                                {tag}
-                                            </span>
-                                        ))}
-                                        {project.tags.length > 3 && (
-                                            <span className="px-2 py-1 text-[10px] font-bold text-text-muted">+{project.tags.length - 3}</span>
+                                {/* Card Body */}
+                                <div className="p-6 flex-1 flex flex-col justify-between bg-paper-card">
+                                    <div>
+                                        <h3 className="text-2xl font-display font-bold text-ink mb-1.5 group-hover:text-crimson transition-colors">
+                                            {project.title}
+                                        </h3>
+                                        {project.note && (
+                                            <p className="text-[11px] font-mono font-bold uppercase text-crimson mb-2">
+                                                {project.note}
+                                            </p>
                                         )}
+                                        <p className="text-text-muted mb-5 text-sm line-clamp-3 leading-relaxed font-medium">
+                                            {project.desc}
+                                        </p>
                                     </div>
-                                    <div className="mt-5 text-sm text-holly group-hover:text-[#ff8a99] transition-colors font-bold">
-                                        Unwrap →
+
+                                    <div>
+                                        <div className="flex flex-wrap gap-1.5 mb-5">
+                                            {project.tags.slice(0, 3).map((tag) => (
+                                                <span
+                                                    key={tag}
+                                                    className="px-2 py-0.5 text-[10px] font-mono font-bold text-ink bg-paper border-2 border-ink group-hover:bg-manga-gold transition-colors"
+                                                >
+                                                    {tag}
+                                                </span>
+                                            ))}
+                                            {project.tags.length > 3 && (
+                                                <span className="px-2 py-0.5 text-[10px] font-mono font-bold text-text-muted">
+                                                    +{project.tags.length - 3}
+                                                </span>
+                                            )}
+                                        </div>
+
+                                        <div className="inline-flex items-center gap-1.5 font-display font-bold text-sm uppercase tracking-wider text-crimson group-hover:translate-x-1 transition-transform">
+                                            Open Dossier <ArrowRight size={15} />
+                                        </div>
                                     </div>
                                 </div>
                             </motion.button>
@@ -156,25 +183,24 @@ const Projects = () => {
                 </div>
             </div>
 
-            {/* Holiday letter modal */}
+            {/* Manga Mission Dossier Modal */}
             <ProjectHUD
                 isOpen={!!selectedProject}
                 onClose={() => setSelectedProject(null)}
                 project={selectedProject}
                 onNext={() => {
-                    const currentIndex = projects.findIndex(p => p.id === selectedProject?.id);
+                    const currentIndex = projects.findIndex((p) => p.id === selectedProject?.id);
                     if (currentIndex !== -1) {
                         setSelectedProject(projects[(currentIndex + 1) % projects.length]);
                     }
                 }}
                 onPrev={() => {
-                    const currentIndex = projects.findIndex(p => p.id === selectedProject?.id);
+                    const currentIndex = projects.findIndex((p) => p.id === selectedProject?.id);
                     if (currentIndex !== -1) {
                         setSelectedProject(projects[(currentIndex - 1 + projects.length) % projects.length]);
                     }
                 }}
             />
-
         </section>
     );
 };

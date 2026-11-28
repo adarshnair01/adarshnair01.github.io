@@ -7,41 +7,39 @@ import QuickGames from './components/QuickGames';
 import Footer from './components/Footer';
 import MouseFollower from './components/MouseFollower';
 import { MotionConfig } from 'framer-motion';
-import { Snowfall } from './components/Festive';
+import { MangaBackdrop } from './components/MangaUI';
 
 function App() {
   return (
     <MotionConfig reducedMotion="user">
-    <div id="top" className="min-h-screen text-text-main selection:bg-holly selection:text-snow overflow-x-hidden">
-      <MouseFollower />
-      <Snowfall />
-      <Navbar />
+      <div id="top" className="min-h-screen text-ink selection:bg-crimson selection:text-paper-card overflow-x-hidden relative">
+        <MouseFollower />
+        <MangaBackdrop />
+        <Navbar />
 
-      {/* Winter night sky: deep navy, aurora glow, warm light near the horizon */}
-      <div className="fixed inset-0 -z-50 pointer-events-none overflow-hidden">
-        <div className="absolute inset-0 bg-night" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(31,138,85,0.18),transparent_55%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(169,212,245,0.10),transparent_50%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(212,36,59,0.10),transparent_60%)]" />
+        {/* Subtle comic corner screentone washes */}
+        <div className="fixed inset-0 -z-50 pointer-events-none overflow-hidden" aria-hidden="true">
+          <div className="absolute -top-24 -right-24 w-[480px] h-[480px] rounded-full halftone-dots-red opacity-40" />
+          <div className="absolute -bottom-32 -left-24 w-[520px] h-[520px] rounded-full halftone-dots opacity-30" />
+        </div>
+
+        <main className="relative">
+          <div className="w-[92%] max-w-[1400px] mx-auto relative">
+            <Hero />
+            <About />
+          </div>
+
+          {/* Full-width manga story arc band */}
+          <Experience />
+
+          <div className="w-[92%] max-w-[1400px] mx-auto relative">
+            <Projects />
+            <QuickGames />
+          </div>
+        </main>
+
+        <Footer />
       </div>
-
-      <main>
-        <div className="w-[92%] max-w-[1400px] mx-auto relative">
-          <Hero />
-          <About />
-        </div>
-
-        {/* Full-width journey band */}
-        <Experience />
-
-        <div className="w-[92%] max-w-[1400px] mx-auto relative">
-          <Projects />
-          <QuickGames />
-        </div>
-      </main>
-
-      <Footer />
-    </div>
     </MotionConfig>
   );
 }

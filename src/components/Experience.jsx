@@ -1,29 +1,8 @@
-import { motion } from 'framer-motion';
-import { GraduationCap } from 'lucide-react';
-import { Bauble } from './Festive';
-
-const BAUBLE_COLORS = ['#d4243b', '#f0c34e', '#1f8a55', '#a9d4f5', '#d4243b', '#f0c34e'];
-
-// Wrapped present (used under the tree in the teaser)
-const Present = ({ box, ribbon, className = '' }) => (
-    <div className={`relative rounded-sm shadow-[0_8px_16px_rgba(0,0,0,0.4)] ${className}`} style={{ backgroundColor: box }} aria-hidden="true">
-        <span className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-2" style={{ backgroundColor: ribbon }} />
-        <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-2" style={{ backgroundColor: ribbon }} />
-        <span className="absolute -top-2 left-1/2 -translate-x-1/2 w-5 h-3 rounded-full border-2" style={{ borderColor: ribbon }} />
-    </div>
-);
-
-// Simple decorated Christmas tree
-const Tree = ({ className = '' }) => (
-    <svg viewBox="0 0 120 160" className={className} aria-hidden="true">
-        <path d="M60 4 L104 70 H84 L112 112 H88 L118 150 H2 L32 112 H8 L36 70 H16 Z" fill="#1f8a55" stroke="#0f5132" strokeWidth="2" />
-        <rect x="52" y="150" width="16" height="10" fill="#5a3522" />
-        <path d="M60 0 L64 10 L74 10 L66 16 L69 26 L60 20 L51 26 L54 16 L46 10 L56 10 Z" fill="#f0c34e" />
-        {[[40, 60, '#d4243b'], [78, 66, '#f0c34e'], [56, 92, '#a9d4f5'], [30, 104, '#f0c34e'], [88, 108, '#d4243b'], [46, 136, '#d4243b'], [74, 138, '#a9d4f5'], [60, 48, '#d4243b']].map(([x, y, c], i) => (
-            <circle key={i} cx={x} cy={y} r="5" fill={c} className="animate-twinkle" style={{ animationDelay: `${i * 0.3}s` }} />
-        ))}
-    </svg>
-);
+import { useRef } from 'react';
+import { motion, useTransform } from 'framer-motion';
+import { GraduationCap, Swords } from 'lucide-react';
+import { SfxBadge } from './MangaUI';
+import useCursorFollow from '../hooks/useCursorFollow';
 
 const experience = [
     {
@@ -75,83 +54,148 @@ const education = [
     }
 ];
 
+const EXPERIENCE_INK_POSES = [
+    { zone: 'far-left', src: '/character/ink-dash-left.webp' },
+    { zone: 'mid-left', src: '/character/ink-guard-left.webp' },
+    { zone: 'center', src: '/character/ink-power-center.webp' },
+    { zone: 'mid-right', src: '/character/ink-guard-right.webp' },
+    { zone: 'far-right', src: '/character/ink-strike-right.webp' },
+    { zone: 'up', src: '/character/ink-uppercut.webp' },
+    { zone: 'down', src: '/character/ink-power-center.webp' },
+];
+
 const Experience = () => {
+    const bannerRef = useRef(null);
+    const { smoothX, smoothY, zone } = useCursorFollow(bannerRef);
+    const actionX = useTransform(smoothX, [-1, 1], [-14, 14]);
+    const actionY = useTransform(smoothY, [-1, 1], [-6, 8]);
+    const actionRotateY = useTransform(smoothX, [-1, 1], [-12, 12]);
+    const activeActionSrc = (EXPERIENCE_INK_POSES.find((p) => p.zone === zone) || EXPERIENCE_INK_POSES[2]).src;
+
     return (
-        <section id="experience" className="relative overflow-hidden py-10">
+        <section id="experience" className="relative overflow-hidden py-12">
 
-            {/* Decorative header band: presents under the tree, one per role */}
-            <div className="relative w-full h-[320px] overflow-hidden bg-gradient-to-b from-night-soft via-[#13284a] to-night-soft border-y-4 border-holly flex flex-col items-center justify-center shadow-[0_0_60px_rgba(0,0,0,0.6)]">
-                <div className="absolute inset-x-0 top-0 h-3 candy-stripe opacity-80" aria-hidden="true" />
-                <div className="absolute inset-x-0 bottom-0 h-16 bg-snow rounded-t-[100%]" aria-hidden="true" />
+            {/* Full-Width Manga Story Arc Splash Header */}
+            <div ref={bannerRef} style={{ perspective: 900 }} className="relative w-full min-h-[300px] md:min-h-[340px] overflow-hidden bg-gradient-to-b from-panel-grey-light via-panel-grey to-[#272a36] text-paper-card border-y-[4px] border-ink flex items-center justify-center">
+                <div className="absolute inset-0 speed-lines-light opacity-60 pointer-events-none" aria-hidden="true" />
+                <div className="absolute inset-0 halftone-dots-red opacity-40 pointer-events-none" aria-hidden="true" />
+                <div className="absolute inset-x-0 top-0 h-3 manga-stripe" aria-hidden="true" />
+                <div className="absolute inset-x-0 bottom-0 h-3 manga-stripe-red" aria-hidden="true" />
 
-                <Tree className="absolute bottom-6 left-[6%] md:left-[12%] w-28 md:w-40 h-auto" />
-                <Tree className="absolute bottom-6 right-[6%] md:right-[12%] w-24 md:w-32 h-auto hidden sm:block" />
-
-                <div className="absolute bottom-8 inset-x-0 flex justify-center items-end gap-3 md:gap-5" aria-hidden="true">
-                    {experience.map((_, i) => (
-                        <motion.div
-                            key={i}
-                            animate={{ y: [0, -5, 0] }}
-                            transition={{ duration: 2.4 + (i % 3) * 0.5, repeat: Infinity, delay: i * 0.25 }}
-                            className={i > 3 ? 'hidden md:block' : ''}
-                        >
-                            <Present
-                                box={['#d4243b', '#1f8a55', '#f0c34e', '#a9d4f5', '#d4243b', '#1f8a55'][i]}
-                                ribbon={['#f0c34e', '#d4243b', '#1f8a55', '#d4243b', '#f4f7fc', '#f0c34e'][i]}
-                                className={['w-12 h-10', 'w-14 h-12', 'w-10 h-9', 'w-14 h-10', 'w-12 h-12', 'w-10 h-10'][i]}
-                            />
-                        </motion.div>
+                {/* Left & Right Character Poses on Desktop */}
+                <motion.img
+                    src="/character/pose-back.webp"
+                    alt=""
+                    aria-hidden="true"
+                    style={{ x: actionX, y: actionY }}
+                    className="hidden md:block absolute left-[4%] lg:left-[10%] bottom-2 h-[265px] w-auto object-contain opacity-85 drop-shadow-[0_0_20px_rgba(255,190,11,0.3)]"
+                />
+                <motion.div
+                    style={{ x: actionX, y: actionY, rotateY: actionRotateY, transformStyle: 'preserve-3d' }}
+                    className="hidden md:block absolute right-[4%] lg:right-[8%] bottom-2 w-[260px] h-[280px] pointer-events-none"
+                >
+                    {EXPERIENCE_INK_POSES.filter((p, i, arr) => arr.findIndex((q) => q.src === p.src) === i).map((pose) => (
+                        <img
+                            key={pose.src}
+                            src={pose.src}
+                            alt=""
+                            aria-hidden="true"
+                            className={`absolute bottom-0 left-1/2 -translate-x-1/2 h-full w-auto object-contain object-bottom drop-shadow-[0_0_24px_rgba(230,36,41,0.45)] transition-all duration-150 ease-out ${
+                                activeActionSrc === pose.src ? 'opacity-90 scale-100' : 'opacity-0 scale-[0.97]'
+                            }`}
+                        />
                     ))}
-                </div>
+                </motion.div>
 
-                <p className="section-eyebrow relative z-10 mb-2">Chapter Two</p>
-                <h2 className="relative z-10 text-4xl md:text-6xl font-display font-bold text-snow mb-1 tracking-wide text-center">
-                    My Journey
-                </h2>
-                <p className="relative z-10 font-script text-gold text-3xl md:text-4xl mb-24 px-4 text-center">
-                    every year, a new ornament
-                </p>
+                <div className="relative z-10 text-center px-4 py-12 max-w-xl">
+                    <div className="inline-flex items-center gap-2 mb-3">
+                        <span className="px-3 py-1 bg-manga-gold text-ink font-mono text-xs font-bold uppercase tracking-[0.22em] border-2 border-paper-card">
+                            CHAPTER 02
+                        </span>
+                        <span className="px-2.5 py-1 bg-crimson text-paper-card font-display font-black text-xs tracking-widest border-2 border-paper-card">
+                            ストーリー
+                        </span>
+                    </div>
+                    <h2
+                        className="text-5xl md:text-7xl font-manga tracking-wider uppercase text-paper-card mb-2"
+                        style={{ textShadow: '5px 5px 0 #e62429' }}
+                    >
+                        My Journey
+                    </h2>
+                    <p className="font-mono text-xs md:text-sm uppercase tracking-[0.22em] text-manga-gold font-bold">
+                        FROM CODE ARCHITECT TO DATA SCIENCE LEADER
+                    </p>
+                </div>
             </div>
 
-            <div className="relative container mx-auto px-4 pt-20 pb-6 max-w-5xl">
-                {/* A string of lights runs down the middle; each role hangs from a bauble */}
+            {/* Storyboard Arc Timeline */}
+            <div className="relative container mx-auto px-4 pt-16 pb-6 max-w-5xl">
                 <div className="relative">
-                    <div className="absolute left-7 md:left-1/2 top-0 bottom-0 w-0.5 -translate-x-1/2 bg-[#2c3a2f]" aria-hidden="true" />
+                    {/* Bold Comic Ink Gutter Spine */}
+                    <div className="absolute left-6 md:left-1/2 top-0 bottom-0 w-1 -translate-x-1/2 bg-ink" aria-hidden="true" />
 
-                    <ol className="space-y-12 relative">
+                    <ol className="space-y-10 relative">
                         {experience.map((item, index) => {
                             const left = index % 2 === 0;
+                            const arcNumber = `ARC 0${experience.length - index}`;
+                            const accentBg = index === 0 ? 'bg-crimson text-paper-card' : index % 2 === 1 ? 'bg-manga-gold text-ink' : 'bg-ink text-paper-card';
+
                             return (
                                 <motion.li
                                     key={index}
-                                    initial={{ opacity: 0, y: 60 }}
+                                    initial={{ opacity: 0, y: 36 }}
                                     whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: true, margin: '-60px' }}
-                                    transition={{ duration: 0.6, type: 'spring', bounce: 0.35 }}
-                                    className={`relative pl-20 md:pl-0 md:w-1/2 ${left ? 'md:pr-16 md:text-right' : 'md:ml-auto md:pl-16'}`}
+                                    viewport={{ once: true, margin: '-50px' }}
+                                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                                    className={`relative pl-16 md:pl-0 md:w-1/2 ${left ? 'md:pr-14' : 'md:ml-auto md:pl-14'}`}
                                 >
-                                    <Bauble
-                                        color={BAUBLE_COLORS[index % BAUBLE_COLORS.length]}
-                                        className={`absolute z-10 top-0 w-12 h-16 drop-shadow-[0_0_12px_rgba(240,195,78,0.35)] ${left ? 'left-1 md:left-auto md:-right-6' : 'left-1 md:-left-6'}`}
-                                    />
+                                    {/* Spine Manga Issue Marker */}
+                                    <div
+                                        aria-hidden="true"
+                                        className={`absolute z-10 top-5 w-10 h-10 border-[3px] border-ink shadow-[3px_3px_0_#111115] flex items-center justify-center font-manga text-base ${accentBg} ${
+                                            left ? 'left-1 md:left-auto md:-right-5' : 'left-1 md:-left-5'
+                                        }`}
+                                    >
+                                        {experience.length - index}
+                                    </div>
 
-                                    <div className="frost-card snow-cap p-6 md:p-7 !bg-night-card">
-                                        <p className="text-gold text-xs font-bold uppercase tracking-[0.25em] mb-1">{item.period}</p>
-                                        <h3 className="text-2xl font-bold text-snow leading-tight mb-1">{item.role}</h3>
-                                        <p className="text-[#ff8a99] font-bold text-sm uppercase tracking-widest mb-3">{item.company}</p>
-                                        <p className="text-base leading-relaxed text-snow/80">{item.desc}</p>
+                                    <div className="manga-panel-hover p-6 md:p-7 overflow-hidden group">
+                                        <div className="absolute top-0 right-0 w-20 h-20 halftone-dots opacity-35 pointer-events-none" aria-hidden="true" />
+
+                                        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                            <span className="px-2.5 py-0.5 bg-ink text-manga-gold font-mono text-[11px] font-bold uppercase tracking-widest">
+                                                {item.period}
+                                            </span>
+                                            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-crimson">
+                                                {arcNumber}
+                                            </span>
+                                        </div>
+
+                                        <h3 className="text-2xl font-display font-bold text-ink leading-tight mb-1 group-hover:text-crimson transition-colors">
+                                            {item.role}
+                                        </h3>
+                                        <p className="inline-block px-2 py-0.5 bg-paper border-2 border-ink font-mono font-bold text-xs uppercase tracking-widest text-ink mb-3">
+                                            @ {item.company}
+                                        </p>
+                                        <p className="text-sm md:text-base leading-relaxed text-text-muted font-medium">
+                                            {item.desc}
+                                        </p>
                                     </div>
                                 </motion.li>
                             );
                         })}
                     </ol>
 
-                    {/* Education */}
+                    {/* Education: Training Arc */}
                     <div className="relative mt-20 pt-6">
-                        <h3 className="text-3xl font-bold text-snow mb-1 flex items-center justify-center gap-3 text-center">
-                            <GraduationCap className="text-gold" size={30} aria-hidden="true" /> Education
-                        </h3>
-                        <p className="text-center font-script text-gold text-2xl mb-8">where the first gifts were made</p>
+                        <div className="text-center mb-8">
+                            <SfxBadge text="ORIGIN ARC" subtext="// TRAINING" color="gold" className="mb-3" />
+                            <h3 className="text-3xl md:text-4xl font-manga tracking-wider uppercase text-ink flex items-center justify-center gap-3">
+                                <GraduationCap className="text-crimson" size={32} aria-hidden="true" />
+                                Education
+                            </h3>
+                        </div>
+
                         <div className="grid md:grid-cols-2 gap-6">
                             {education.map((item, index) => (
                                 <motion.div
@@ -159,18 +203,25 @@ const Experience = () => {
                                     initial={{ opacity: 0, y: 20 }}
                                     whileInView={{ opacity: 1, y: 0 }}
                                     viewport={{ once: true }}
-                                    transition={{ delay: index * 0.15 }}
-                                    className="bg-cream text-cream-ink p-6 rounded-xl border-t-8 border-pine shadow-lg"
+                                    transition={{ delay: index * 0.12 }}
+                                    className="manga-panel p-6 md:p-7 overflow-hidden"
                                 >
-                                    <h4 className="text-xl font-bold mb-2">{item.degree}</h4>
-                                    <p className="text-holly-deep text-sm font-bold uppercase tracking-wider">{item.school}</p>
+                                    <div className="h-2 w-full bg-crimson -mx-6 -mt-6 mb-5 border-b-[3px] border-ink" style={{ width: 'calc(100% + 3rem)' }} aria-hidden="true" />
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div>
+                                            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-crimson block mb-1">
+                                                ACADEMY ARCHIVE 0{index + 1}
+                                            </span>
+                                            <h4 className="text-xl font-display font-bold text-ink mb-2">{item.degree}</h4>
+                                            <p className="text-text-muted text-sm font-bold uppercase tracking-wide">{item.school}</p>
+                                        </div>
+                                        <Swords size={22} className="text-ink/30 shrink-0" aria-hidden="true" />
+                                    </div>
                                 </motion.div>
                             ))}
                         </div>
                     </div>
                 </div>
-
-                <p className="mt-16 text-center font-script text-gold text-3xl">and the best is yet to come…</p>
             </div>
         </section>
     );
