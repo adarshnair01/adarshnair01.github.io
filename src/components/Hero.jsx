@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react';
-import { motion, useTransform } from 'framer-motion';
+import { motion, useMotionValueEvent, useReducedMotion, useTransform } from 'framer-motion';
 import { FileText, Zap, Sparkles, ArrowDownRight } from 'lucide-react';
 import { RESUME_URL } from '../siteConfig';
 import { SpeechBubble, SfxBadge } from './MangaUI';
 import useCursorFollow from '../hooks/useCursorFollow';
+import useCursorEnergy from '../hooks/useCursorEnergy';
+import { Aura, Sparks, Debris, Orb, Release, Afterimages } from './PowerFx';
 
 const tickerItems = [
     'RECOMMENDATION ENGINES',
@@ -15,30 +17,45 @@ const tickerItems = [
     'DATA SCIENCE LEADERSHIP',
 ];
 
-const COLOR_POSES = [
-    { zone: 'far-left', src: '/character/color-far-left.webp', sfx: 'LOOK LEFT!', tag: 'POINT LEFT' },
-    { zone: 'mid-left', src: '/character/color-mid-left.webp', sfx: 'CHILL…', tag: 'STANCE LEFT' },
-    { zone: 'center', src: '/character/color-center.webp', sfx: 'READY!', tag: 'FRONT STANCE' },
-    { zone: 'mid-right', src: '/character/color-mid-right.webp', sfx: 'LOCK ON!', tag: 'STANCE RIGHT' },
-    { zone: 'far-right', src: '/character/color-far-right.webp', sfx: 'LOOK RIGHT!', tag: 'POINT RIGHT' },
-    { zone: 'up', src: '/character/color-look-up.webp', sfx: 'HMM…?', tag: 'THINKING' },
-    { zone: 'down', src: '/character/color-victory.webp', sfx: 'NICE!!', tag: 'VICTORY' },
-];
+// Poses for each moment of the power-up, in colour and in ink.
+// release: firing toward the cursor (by side, or upward); dash: a fast swipe.
+const POSES = {
+    color: {
+        idle: '/character/color-center.webp',
+        charging: '/character/color-action.webp',
+        releaseLeft: '/character/color-far-left.webp',
+        releaseRight: '/character/color-far-right.webp',
+        releaseUp: '/character/color-look-up.webp',
+        dashLeft: '/character/color-action.webp',
+        dashRight: '/character/color-action.webp',
+    },
+    ink: {
+        idle: '/character/ink-guard-right.webp',
+        charging: '/character/ink-power-center.webp',
+        releaseLeft: '/character/ink-dash-left.webp',
+        releaseRight: '/character/ink-strike-right.webp',
+        releaseUp: '/character/ink-uppercut.webp',
+        dashLeft: '/character/ink-dash-left.webp',
+        dashRight: '/character/ink-strike-right.webp',
+    },
+};
 
-const INK_POSES = [
-    { zone: 'far-left', src: '/character/ink-dash-left.webp', sfx: 'DASH!!', tag: 'STRIKE LEFT' },
-    { zone: 'mid-left', src: '/character/ink-guard-left.webp', sfx: 'ゴゴゴ…', tag: 'GUARD LEFT' },
-    { zone: 'center', src: '/character/ink-power-center.webp', sfx: 'BURST!!', tag: 'POWER UP' },
-    { zone: 'mid-right', src: '/character/ink-guard-right.webp', sfx: 'ドドド…', tag: 'GUARD RIGHT' },
-    { zone: 'far-right', src: '/character/ink-strike-right.webp', sfx: 'SMASH!!', tag: 'STRIKE RIGHT' },
-    { zone: 'up', src: '/character/ink-uppercut.webp', sfx: 'SHORYU!!', tag: 'UPPERCUT' },
-    { zone: 'down', src: '/character/ink-power-center.webp', sfx: 'CHARGE!', tag: 'FULL FOCUS' },
-];
+// The move names: original, data-science flavoured
+const MOVES = {
+    color: { idle: 'READY…', low: 'ゴゴゴ…', high: 'POWER UP!!', release: 'BACKPROP BEAM!!', dash: 'OVERFIT OVERDRIVE!', form: 'GOLDEN GRADIENT', tag: 'GOLDEN GRADIENT FORM' },
+    ink: { idle: 'FOCUS…', low: 'ドドド…', high: 'SAGE MODE!!', release: 'GRADIENT BURST!!', dash: 'OVERFIT OVERDRIVE!', form: 'SAGE OF STATISTICS', tag: 'SAGE OF STATISTICS' },
+};
+
+const poseFor = (set, phase, aim) => {
+    if (phase === 'release') return aim.up ? set.releaseUp : aim.side === 'left' ? set.releaseLeft : set.releaseRight;
+    if (phase === 'dash') return aim.dir < 0 ? set.dashLeft : set.dashRight;
+    return phase === 'charging' ? set.charging : set.idle;
+};
 
 const Hero = () => {
     const [mangaMode, setMangaMode] = useState(false);
     const stageRef = useRef(null);
-    const { smoothX, smoothY, zone } = useCursorFollow(stageRef);
+    const { smoothX, smoothY } = useCursorFollow(stageRef);
 
     // 60fps spring-driven parallax & 3D lean toward cursor
     const charX = useTransform(smoothX, [-1, 1], [-18, 18]);
@@ -48,8 +65,22 @@ const Hero = () => {
     const auraX = useTransform(smoothX, [-1, 1], [16, -16]);
     const auraY = useTransform(smoothY, [-1, 1], [12, -12]);
 
-    const poses = mangaMode ? INK_POSES : COLOR_POSES;
-    const activePose = poses.find((p) => p.zone === zone) || poses[2];
+    const mode = mangaMode ? 'ink' : 'color';
+    const reduce = useReducedMotion();
+    const { power, phase, aim, tapCharge } = useCursorEnergy(stageRef);
+    const [powerHigh, setPowerHigh] = useState(false);
+    useMotionValueEvent(power, 'change', (v) => { const hi = v > 0.55; if (hi !== powerHigh) setPowerHigh(hi); });
+    const meter = useTransform(power, (v) => `${Math.round(v * 100)}%`);
+    const set = POSES[mode];
+    const activeSrc = poseFor(set, phase, aim);
+    const moves = MOVES[mode];
+    const sfx = phase === 'release' ? moves.release : phase === 'dash' ? moves.dash : phase === 'charging' ? (powerHigh ? moves.high : moves.low) : moves.idle;
+    const pointerType = useRef('mouse');
+    const onStageClick = (e) => {
+        // A tap on a touch screen charges; a mouse click switches form
+        if (pointerType.current === 'touch') tapCharge(e.clientX, e.clientY);
+        else setMangaMode((v) => !v);
+    };
 
     return (
         <section className="min-h-screen flex flex-col justify-center pt-28 pb-10 relative">
@@ -158,7 +189,7 @@ const Hero = () => {
                             <div className="flex items-center gap-2">
                                 <span className="w-2.5 h-2.5 rounded-full bg-crimson" />
                                 <span className="font-mono text-[11px] font-bold uppercase tracking-widest">
-                                    {mangaMode ? 'INK MODE // ACTION POSE' : 'ANIME COLOR // STANDEE'}
+                                    {mangaMode ? 'INK MODE // SAGE FORM' : 'ANIME COLOR // GOLDEN FORM'}
                                 </span>
                             </div>
                             <button
@@ -174,14 +205,21 @@ const Hero = () => {
                         {/* Character Stage */}
                         <div
                             ref={stageRef}
-                            onClick={() => setMangaMode((v) => !v)}
+                            onPointerDown={(e) => { pointerType.current = e.pointerType; }}
+                            onClick={onStageClick}
                             role="button"
                             tabIndex={0}
                             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMangaMode((v) => !v); } }}
-                            aria-label="Toggle between anime color and manga ink character pose"
+                            aria-label="Character: move your cursor over it to power up, click to switch between colour and ink form"
                             style={{ perspective: 900 }}
-                            className="relative h-[430px] sm:h-[490px] flex items-end justify-center overflow-hidden cursor-pointer select-none group"
+                            className="relative h-[430px] sm:h-[490px] overflow-hidden cursor-pointer select-none group"
                         >
+                          {/* Everything in the stage shakes on a release */}
+                          <motion.div
+                            className="absolute inset-0 flex items-end justify-center"
+                            animate={phase === 'release' && !reduce ? { x: [0, -12, 10, -8, 6, -3, 0], y: [0, 6, -5, 4, -2, 0, 0] } : { x: 0, y: 0 }}
+                            transition={{ duration: 0.45 }}
+                          >
                             {/* Speed lines + halftone background */}
                             <div
                                 className={`absolute inset-0 ${
@@ -217,8 +255,21 @@ const Hero = () => {
                                 }`}
                                 aria-hidden="true"
                             >
-                                {activePose.sfx}
+                                <motion.span
+                                    key={sfx}
+                                    className={`inline-block ${phase === 'release' ? 'text-5xl sm:text-6xl' : ''}`}
+                                    initial={reduce ? false : { scale: 1.6, rotate: -6, opacity: 0 }}
+                                    animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                                    transition={{ type: 'spring', stiffness: 380, damping: 16 }}
+                                >
+                                    {sfx}
+                                </motion.span>
                             </motion.div>
+
+                            {/* Power-up: aura and rising rocks behind the character */}
+                            <Aura power={power} mode={mode} phase={phase} />
+                            <Debris power={power} />
+                            {phase === 'dash' && !reduce && <Afterimages key={`dash-${aim.dir}`} src={activeSrc} dir={aim.dir} />}
 
                             {/* Stacked Bottom-Aligned Character Sprites (Zero Flicker Crossfade) */}
                             <motion.div
@@ -231,13 +282,13 @@ const Hero = () => {
                                 }}
                                 className="relative z-10 w-full h-[90%] flex items-end justify-center pointer-events-none"
                             >
-                                {(mangaMode ? INK_POSES : COLOR_POSES).filter((p, i, arr) => arr.findIndex((q) => q.src === p.src) === i).map((pose) => {
-                                    const isActive = activePose.src === pose.src;
+                                {[...new Set(Object.values(set))].map((src) => {
+                                    const isActive = activeSrc === src;
                                     return (
                                         <img
-                                            key={pose.src}
-                                            src={pose.src}
-                                            alt={isActive ? `Adarsh Nair anime manga pose: ${pose.tag}` : ''}
+                                            key={src}
+                                            src={src}
+                                            alt={isActive ? `Adarsh Nair as an anime character, ${phase === 'idle' ? 'standing ready' : 'powering up'}` : ''}
                                             aria-hidden={!isActive}
                                             className={`absolute bottom-0 left-1/2 -translate-x-1/2 h-full w-auto max-w-[94%] object-contain object-bottom drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out ${
                                                 isActive ? 'opacity-100 scale-100' : 'opacity-0 scale-[0.97]'
@@ -246,6 +297,11 @@ const Hero = () => {
                                     );
                                 })}
                             </motion.div>
+
+                            {/* Power-up: sparks and the energy orb in front; the release beam */}
+                            <Sparks power={power} mode={mode} />
+                            <Orb power={power} mode={mode} />
+                            {phase === 'release' && !reduce && <Release key={`${aim.x},${aim.y}`} aim={aim} mode={mode} />}
 
                             {/* Corner Stat Callouts */}
                             <div className="absolute bottom-3 left-3 z-20 bg-paper-card border-2 border-ink px-2.5 py-1.5 shadow-[3px_3px_0_#111115]">
@@ -256,12 +312,19 @@ const Hero = () => {
                                 <div className="font-manga text-lg leading-none text-ink">2,000+</div>
                                 <div className="font-mono text-[9px] font-bold uppercase text-ink">Stores ML</div>
                             </div>
+                          </motion.div>
                         </div>
 
                         {/* Panel Caption Strip */}
-                        <div className="px-4 py-2 bg-crimson text-paper-card border-t-[3px] border-ink flex items-center justify-between text-[11px] font-mono font-bold uppercase tracking-wider">
-                            <span>MOVE CURSOR · CLICK TO TRANSFORM</span>
-                            <span>{activePose.tag}</span>
+                        <div className="px-4 py-2 bg-crimson text-paper-card border-t-[3px] border-ink flex items-center justify-between gap-3 text-[11px] font-mono font-bold uppercase tracking-wider">
+                            <span className="hidden sm:inline">MOVE YOUR CURSOR TO POWER UP · CLICK TO SWITCH FORM</span>
+                            <span className="sm:hidden">TAP TO POWER UP</span>
+                            <span className="flex items-center gap-2 shrink-0" aria-hidden="true">
+                                <span>{moves.form}</span>
+                                <span className="relative block w-20 h-2.5 bg-ink border border-paper-card overflow-hidden">
+                                    <motion.span className="absolute inset-y-0 left-0 bg-manga-gold" style={{ width: meter }} />
+                                </span>
+                            </span>
                         </div>
                     </div>
                 </motion.div>
