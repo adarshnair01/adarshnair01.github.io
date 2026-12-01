@@ -14,8 +14,8 @@ const tools = [
         features: [
             'Builds the trip from the places and times saved in your photos',
             'Map story or photo + map layouts, in 9:16 or 16:9',
-            'Watercolour, sketch, comic and film looks',
-            'Add a song and pick the part that plays',
+            'Pick the best 5 seconds of each video',
+            'Polaroid, postcard, film-strip and scrapbook frames',
         ],
         tags: ['React', 'Remotion', 'd3-geo', 'Leaflet'],
         href: LINKS.travelator,
