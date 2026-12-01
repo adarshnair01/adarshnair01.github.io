@@ -9,6 +9,7 @@ const Navbar = () => {
         { name: 'About', href: '/#about' },
         { name: 'Journey', href: '/#experience' },
         { name: 'Projects', href: '/#projects' },
+        { name: 'Tools', href: '/#tools' },
         { name: 'Games', href: '/#games' },
         { name: 'Blog', href: LINKS.blog, external: true },
         { name: 'Books', href: LINKS.books, external: true },

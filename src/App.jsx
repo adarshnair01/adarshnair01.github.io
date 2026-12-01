@@ -3,6 +3,7 @@ import Hero from './components/Hero';
 import About from './components/About';
 import Experience from './components/Experience';
 import Projects from './components/Projects';
+import Tools from './components/Tools';
 import QuickGames from './components/QuickGames';
 import Footer from './components/Footer';
 import MouseFollower from './components/MouseFollower';
@@ -34,6 +35,7 @@ function App() {
 
           <div className="w-[92%] max-w-[1400px] mx-auto relative">
             <Projects />
+            <Tools />
             <QuickGames />
           </div>
         </main>

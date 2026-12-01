@@ -12,4 +12,6 @@ export const LINKS = {
     blog: 'https://adarshnair.in/blog/',
     travel: 'https://adarshnair.in/travel/',
     books: 'https://adarshnair.in/books/',
+    travelator: 'https://adarshnair.in/travelator/',
+    lyricsStudio: 'https://adarshnair.in/lyrics-studio/',
 };
