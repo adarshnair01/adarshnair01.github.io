@@ -139,7 +139,7 @@ const Kvantum = () => {
     const f = useCurrentFrame();
     const { fps } = useVideoConfig();
     const roles = ['Data Scientist', 'Senior Data Scientist', 'Principal Data Scientist'];
-    const stores = Math.round(2000 * at(f, 70, 130));
+    const stores = Math.round(2000 * at(f, 30, 90));
     const stamp = spring({ frame: f - 140, fps, config: { damping: 10 } });
     return (
         <AbsoluteFill style={{ opacity: beatOpacity(f, 210) }}>
@@ -170,7 +170,7 @@ const OUTER = Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.P
 
 const Yum = () => {
     const f = useCurrentFrame();
-    const users = (5 * at(f, 110, 170)).toFixed(at(f, 110, 170) < 1 ? 1 : 0);
+    const users = (5 * at(f, 40, 100)).toFixed(at(f, 40, 100) < 1 ? 1 : 0);
     const chips = ['+15% revenue', '+10% conversion', '+10% marketing effectiveness'];
     return (
         <AbsoluteFill style={{ opacity: beatOpacity(f, 270) }}>
