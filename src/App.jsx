@@ -1,49 +1,36 @@
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import About from './components/About';
-import Experience from './components/Experience';
-import Projects from './components/Projects';
-import Tools from './components/Tools';
-import QuickGames from './components/QuickGames';
-import Footer from './components/Footer';
-import MouseFollower from './components/MouseFollower';
+import { useState } from 'react';
 import { MotionConfig } from 'framer-motion';
-import { MangaBackdrop } from './components/MangaUI';
+import TopBar from './story/TopBar';
+import ColdOpen from './story/ColdOpen';
+import Origin from './story/Origin';
+import Journey from './story/Journey';
+import KvantumScene from './story/KvantumScene';
+import YumScene from './story/YumScene';
+import CaseStudies from './story/CaseStudies';
+import SideQuests from './story/SideQuests';
+import NextChapter from './story/NextChapter';
+import FilmModal from './film/FilmModal';
 
-function App() {
+// The portfolio as a story: a cold open with a 42-second film, then chapters that play
+// as you scroll (and rewind when you scroll back).
+export default function App() {
+  const [film, setFilm] = useState(false);
+  const play = () => setFilm(true);
   return (
     <MotionConfig reducedMotion="user">
-      <div id="top" className="min-h-screen text-ink selection:bg-crimson selection:text-paper-card overflow-x-hidden relative">
-        <MouseFollower />
-        <MangaBackdrop />
-        <Navbar />
-
-        {/* Subtle comic corner screentone washes */}
-        <div className="fixed inset-0 -z-50 pointer-events-none overflow-hidden" aria-hidden="true">
-          <div className="absolute -top-24 -right-24 w-[480px] h-[480px] rounded-full halftone-dots-red opacity-40" />
-          <div className="absolute -bottom-32 -left-24 w-[520px] h-[520px] rounded-full halftone-dots opacity-30" />
-        </div>
-
-        <main className="relative">
-          <div className="w-[92%] max-w-[1400px] mx-auto relative">
-            <Hero />
-            <About />
-          </div>
-
-          {/* Full-width manga story arc band */}
-          <Experience />
-
-          <div className="w-[92%] max-w-[1400px] mx-auto relative">
-            <Projects />
-            <Tools />
-            <QuickGames />
-          </div>
-        </main>
-
-        <Footer />
-      </div>
+      <a href="#origin" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:px-4 focus:py-2 focus:rounded-full focus:bg-amber focus:text-ink">Skip to the story</a>
+      <TopBar />
+      <main className="relative overflow-x-clip">
+        <ColdOpen onPlay={play} />
+        <Origin />
+        <Journey />
+        <KvantumScene />
+        <YumScene />
+        <CaseStudies />
+        <SideQuests />
+      </main>
+      <NextChapter onPlay={play} />
+      <FilmModal open={film} onClose={() => setFilm(false)} />
     </MotionConfig>
   );
 }
-
-export default App;
