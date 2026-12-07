@@ -74,7 +74,7 @@ export default function Hero({ onAsk }) {
                     </motion.h1>
                     <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
                         className="mt-6 mb-0 max-w-xl text-lg leading-relaxed text-body">
-                        Ten years from software engineer to data science leader. Today I run a team of nine at Yum! Digital &amp; Technology building recommendation, segmentation and GenAI systems used by millions of customers.
+                        Ten years from software engineer to data science leader. Today I run a team of nine at Yum! Digital &amp; Technology building GenAI agents, recommendation and operations analytics for KFC and Yum! markets around the world.
                     </motion.p>
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="mt-8 flex flex-wrap gap-3">
                         <a href="#work" className="btn-primary">See the case studies <ArrowRight size={16} aria-hidden="true" /></a>

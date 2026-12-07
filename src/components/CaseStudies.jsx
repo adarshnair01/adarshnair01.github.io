@@ -61,7 +61,7 @@ export default function CaseStudies() {
     const [id, setId] = useState(CASES[0].id);
     const c = CASES.find((x) => x.id === id);
     return (
-        <Section id="work" eyebrow="Case studies" title="Six systems, from the problem to the number that moved."
+        <Section id="work" eyebrow="Case studies" title="Seven systems, from the problem to the number that moved."
             intro="Pick one to see what it does, the results, and each step it takes, from the request coming in to the answer going out.">
             <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
                 <div role="tablist" aria-label="Case studies" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
@@ -93,7 +93,7 @@ export default function CaseStudies() {
                             <div className="mt-6"><Pipeline steps={c.steps} caseId={c.id} /></div>
                             <div className="mt-6 flex flex-wrap gap-1.5">{c.stack.map((t) => <span key={t} className="chip">{t}</span>)}</div>
                             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-                                <a href={c.href} className="link inline-flex items-center gap-1">Read the full write-up <ArrowUpRight size={15} aria-hidden="true" /></a>
+                                {c.href && <a href={c.href} className="link inline-flex items-center gap-1">Read the full write-up <ArrowUpRight size={15} aria-hidden="true" /></a>}
                                 {c.live && <a href={c.live} className="link inline-flex items-center gap-1">Try it <ArrowUpRight size={15} aria-hidden="true" /></a>}
                                 {c.code && <a href={c.code} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-body hover:text-ink"><Github size={15} aria-hidden="true" /> Code</a>}
                             </div>

@@ -17,7 +17,7 @@ export default function About() {
                 <div className="grid gap-10 md:grid-cols-[1.3fr_1fr]">
                     <Reveal className="space-y-5 text-[17px] leading-relaxed">
                         <p className="m-0">{PERSON.summary}</p>
-                        <p className="m-0">I began at MAQ Software writing search and chatbot features on AWS, moved to Kvantum Inc. to build NLP and forecasting systems, and stayed through its acquisition by Yum! Brands. Since 2021 I have led data science at Yum!, where my team&apos;s work ranges from a recommender serving 5M+ customers a day to LLM agents that answer support questions on WhatsApp.</p>
+                        <p className="m-0">I began at MAQ Software writing search and chatbot features on AWS, moved to Kvantum Inc. to build NLP and forecasting systems, and stayed through its acquisition by Yum! Brands. Since 2021 I have led data science at Yum!, where my team&apos;s work ranges from a recommender serving 7M+ requests a day across international markets to a GenAI agent that answers 85% of KFC India&apos;s customer inquiries on WhatsApp.</p>
                         <p className="m-0">I care about the whole path: the maths, the data, the API and the people who use the result. I publish research with IEEE, build open tools in my spare time, and write about what I learn.</p>
                     </Reveal>
                     <Reveal delay={0.1}>

@@ -14,14 +14,14 @@ const email = LINKS.email.replace('mailto:', '');
 const PASSAGES = [
     { id: 'who', section: 'about', title: 'Who Adarsh is', keys: 'who are you about adarsh introduce summary background profile role current job',
         text: `${PERSON.name} is a ${PERSON.title} at ${PERSON.company} (Yum! Brands), based in ${PERSON.location}. ${PERSON.summary}` },
-    { id: 'genai', section: 'ai', title: 'Work with LLMs, GenAI and agents', keys: 'genai generative ai llm llms large language models agents agentic rag langchain chatbot fine tuning experience',
-        text: 'At Yum! he led the integration of LLMs with LangChain into customer support: a WhatsApp agent that retrieves from 5,000+ pages of policies (RAG), calls tools such as order status and OTP checks, and automated 65% of L1 queries. He also fine-tuned Llama 3 and Mistral 7B with QLoRA to route 150+ intents at 94.2% F1, 70% cheaper than an API model. He holds DeepLearning.AI\'s Generative AI with LLMs certificate.' },
+    { id: 'genai', section: 'ai', title: 'Work with LLMs, GenAI and agents', keys: 'genai generative ai llm llms large language models agents agentic rag langchain crewai chatbot whatsapp kfc fine tuning experience',
+        text: 'At Yum! he built and deployed a GenAI WhatsApp bot for KFC India using LLMs and agentic workflows (LangChain, CrewAI, RAG over ChromaDB and Milvus). It automates 85% of customer inquiries and cut average response time from 45 s to 12 s. Fine-tuning on a proprietary knowledge base raised first-response resolution from 60% to 75%, prompt engineering cut escalations by 30%, and an A/B evaluation framework lifted CSAT by 5%. He holds DeepLearning.AI\'s Generative AI with LLMs certificate.' },
     { id: 'contact', section: 'contact', title: 'How to reach Adarsh', keys: 'contact email reach hire talk connect linkedin message',
         text: `Email ${email}, or connect on LinkedIn (linkedin.com/in/adarshnair01). He is open to conversations about data science, GenAI and leadership roles.` },
     { id: 'team', section: 'experience', title: 'Leadership', keys: 'team lead leadership manage manager people size how many reports',
-        text: 'He manages a team of 9 data scientists and analysts at Yum! Digital & Technology, and led a team of 8 to build the recommendation engine. At Kvantum he led a team of 3 on market mix modelling. He presents strategy and results to executives and senior leadership.' },
+        text: 'He manages a team of 9 data scientists and analysts at Yum! Digital & Technology, and led a team of 8 to build the recommendation engine; his team also built the KFC India GenAI agent and KFC operations analytics. At Kvantum he led a team of 3 on market mix modelling. He presents strategy and results to executives and senior leadership.' },
     { id: 'years', section: 'experience', title: 'Experience in years', keys: 'years experience how long career since started',
-        text: 'About 10 years: software engineering at MAQ Software (2016), data science at Kvantum Inc. from 2017, and data science leadership at Yum! since April 2021.' },
+        text: 'About 10 years: software engineering at MAQ Software (2016), data science at Kvantum Inc. from August 2017 (Principal Data Scientist from 2019), and data science leadership at Yum! since April 2021, as Senior Data Science Manager since 2023.' },
     { id: 'location', section: 'about', title: 'Where he is based', keys: 'where location based city live remote bangalore bengaluru india relocate',
         text: 'Bengaluru, India. His role at Yum! is remote.' },
     { id: 'langs', section: 'about', title: 'Languages he speaks', keys: 'languages speak hindi malayalam gujarati english',
@@ -70,7 +70,7 @@ const SYNONYMS = {
     study: ['education'], studied: ['education'], degree: ['education'], college: ['education'],
     paper: ['publications'], research: ['publications'], hire: ['contact'], email: ['contact'],
     forecast: ['forecasting'], churn: ['propensity'], segment: ['segmentation'],
-    agent: ['agents', 'agentic'], cv: ['resume'], manage: ['team', 'lead'],
+    agent: ['agents', 'agentic'], kfc: ['kfc', 'yum'], sstg: ['sstg', 'growth'], crewai: ['crewai', 'agents'], chatbot: ['whatsapp', 'agent'], bot: ['whatsapp', 'agent'], cv: ['resume'], manage: ['team', 'lead'],
 };
 
 const stem = (w) => w.replace(/(ing|ed|es|s)$/, '') || w;
@@ -109,6 +109,7 @@ export function search(question, k = 3) {
 
 export const SUGGESTIONS = [
     'What has he built with LLMs and agents?',
+    'What did he do for KFC?',
     'How big is the team he leads?',
     'Tell me about the recommendation engine',
     'Which papers has he published?',
