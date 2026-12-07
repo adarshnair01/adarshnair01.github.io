@@ -4,9 +4,9 @@ import { LINKS, RESUME_URL } from '../siteConfig';
 export default function Contact({ onAsk }) {
     const email = LINKS.email.replace('mailto:', '');
     return (
-        <footer id="contact" className="border-t border-line bg-ink text-white/80">
+        <footer id="contact" className="dot-grid border-t border-line bg-ink text-white/80">
             <div className="mx-auto max-w-page px-5 py-20 sm:px-8 sm:py-24">
-                <p className="eyebrow m-0 text-white/50">Contact</p>
+                <p className="m-0 font-mono text-xs text-white/50"><span className="text-[#9fb2f5]">In [9]:</span> contact()</p>
                 <h2 className="mt-4 mb-0 max-w-3xl font-serif text-[clamp(34px,4.6vw,58px)] font-medium leading-[1.08] tracking-[-0.01em] text-white">
                     Building something with data or LLMs? Let&apos;s talk.
                 </h2>

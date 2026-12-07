@@ -83,8 +83,8 @@ export const CASES = [
             { name: 'Receive', detail: 'A customer message arrives on WhatsApp and joins the conversation so far.' },
             { name: 'Retrieve', detail: 'The question is matched against the knowledge base in a vector database (RAG).' },
             { name: 'Plan and act', detail: 'Agents (LangChain, CrewAI) decide the next step and call the tools they need.' },
-            { name: 'Answer', detail: 'A grounded reply in seconds, or a hand-over to a live agent when it should.' },
-            { name: 'Evaluate', detail: 'Response quality is monitored continuously and every change is A/B tested; CSAT rose 5%.' },
+            { name: 'Answer', detail: 'A grounded reply in seconds, or a hand-over to a live agent when it should.', log: 'avg response 45 s → 12 s' },
+            { name: 'Evaluate', detail: 'Response quality is monitored continuously and every change is A/B tested; CSAT rose 5%.', log: 'csat +5%' },
         ],
         stack: ['LLMs', 'LangChain', 'CrewAI', 'RAG', 'ChromaDB', 'Milvus', 'Ollama', 'Transformers'],
     },
@@ -101,8 +101,8 @@ export const CASES = [
         ],
         steps: [
             { name: 'Curate', detail: 'Order-related questions and answers gathered from the proprietary knowledge base.' },
-            { name: 'Fine-tune', detail: 'The model is fine-tuned on that knowledge, so order queries resolve on the first reply.' },
-            { name: 'Prompt', detail: 'Prompt engineering for the complex queries that used to escalate to people.' },
+            { name: 'Fine-tune', detail: 'The model is fine-tuned on that knowledge, so order queries resolve on the first reply.', log: 'first-response resolution 60% → 75%' },
+            { name: 'Prompt', detail: 'Prompt engineering for the complex queries that used to escalate to people.', log: 'escalations −30%' },
             { name: 'A/B test', detail: 'Each version runs against the current one on live traffic before it ships.' },
             { name: 'Monitor', detail: 'Response quality and CSAT tracked continuously after release.' },
         ],
@@ -121,7 +121,7 @@ export const CASES = [
             { value: 'SSTG', label: 'as the target' },
         ],
         steps: [
-            { name: 'Unify', detail: 'One cross-market feature pipeline for customer experience (CX), employee experience (EX), cost control (ROCC), routines and drive-thru data.' },
+            { name: 'Unify', detail: 'One cross-market feature pipeline for customer experience (CX), employee experience (EX), cost control (ROCC), routines and drive-thru data.', log: 'sources = [cx, ex, rocc, routines, drive_thru]' },
             { name: 'Engineer', detail: 'Features built from each source, comparable across markets.' },
             { name: 'Model', detail: 'Same Store Transaction Growth predicted as the dependent variable.' },
             { name: 'Rank', detail: 'The operational drivers that move SSTG most are identified.' },
@@ -144,8 +144,8 @@ export const CASES = [
             { name: 'Embed', detail: 'User and item towers (TensorFlow Recommenders); LSTMs and market basket analysis capture behaviour.' },
             { name: 'Retrieve', detail: 'Candidate items found by nearest neighbours in the shared embedding space.' },
             { name: 'Rank', detail: 'A ranking model orders the candidates for each customer.' },
-            { name: 'Serve', detail: 'FastAPI on Docker and Kubernetes handles 7M+ requests a day at 50 ms.' },
-            { name: 'Measure', detail: 'A/B tests on conversion and average order value, with monitoring and alerting.' },
+            { name: 'Serve', detail: 'FastAPI on Docker and Kubernetes handles 7M+ requests a day at 50 ms.', log: '7M+ req/day · 50 ms' },
+            { name: 'Measure', detail: 'A/B tests on conversion and average order value, with monitoring and alerting.', log: 'engagement +70%' },
         ],
         stack: ['TensorFlow Recommenders', 'Keras', 'LSTM', 'FastAPI', 'Kubernetes', 'Docker', 'Snowflake', 'DuckDB', 'AWS S3'],
         href: `${BLOG}/projects/3_recommendation_engine/`,
@@ -164,7 +164,7 @@ export const CASES = [
         ],
         steps: [
             { name: 'Features', detail: 'Recency, frequency, value and behaviour features for each customer.' },
-            { name: 'Score', detail: 'Propensity models prioritise high-likelihood buyers for campaign targeting.' },
+            { name: 'Score', detail: 'Propensity models prioritise high-likelihood buyers for campaign targeting.', log: 'conversion +10%' },
             { name: 'Value', detail: 'Customer lifetime value with RFM analysis and Pareto-NBD; response curves for spend.' },
             { name: 'Segment', detail: 'Behavioural clusters, kept consistent across months with an incremental cosine-similarity method.' },
             { name: 'Activate', detail: 'A segmentation API feeds marketing workflows and dashboards.' },
@@ -185,7 +185,7 @@ export const CASES = [
         ],
         steps: [
             { name: 'Ingest', detail: 'Sales history joined with promotions, holidays and local events.' },
-            { name: 'Model', detail: 'ARIMAX, cubature Kalman filters and machine-learning models with external regressors.' },
+            { name: 'Model', detail: 'ARIMAX, cubature Kalman filters and machine-learning models with external regressors.', log: 'forecast accuracy +25%' },
             { name: 'Track', detail: 'Dashboards follow forecast KPIs and accuracy so issues surface early.' },
             { name: 'Plan', detail: 'Forecasts feed inventory planning; results explained to non-technical stakeholders.' },
         ],
@@ -207,7 +207,7 @@ export const CASES = [
             { name: 'Model', detail: 'Spend and revenue by channel, with carry-over and saturation.' },
             { name: 'Estimate', detail: 'Kawkit fits a Bayesian model in PyMC and shows every estimate as a probability range.' },
             { name: 'Optimise', detail: 'BFGS optimisation finds the budget split with the best return.' },
-            { name: 'Scale', detail: 'Parallel processing and API standards made the pipeline 200% more scalable.' },
+            { name: 'Scale', detail: 'Parallel processing and API standards made the pipeline 200% more scalable.', log: 'scalability +200%' },
         ],
         stack: ['BFGS', 'PyMC', 'Python', 'RabbitMQ', 'Redis', 'Supabase'],
         href: `${BLOG}/projects/10_mmm/`,
@@ -312,15 +312,53 @@ export const SKILLS = [
     { group: 'Languages and BI', items: ['Python', 'R', 'Julia', 'MATLAB', 'SQL', 'JavaScript', 'Java', 'C++', 'C#', 'Power BI', 'DOMO', 'Tableau'] },
 ];
 
+
+// ---- Embedding map (positions placed by hand, by theme) ---------------------------------
+
+export const EMBEDDING = {
+    groups: [
+        { id: 'genai', label: 'GenAI and agents' },
+        { id: 'reco', label: 'Personalisation' },
+        { id: 'forecast', label: 'Forecasting' },
+        { id: 'mmm', label: 'Marketing science' },
+        { id: 'research', label: 'Research' },
+    ],
+    points: [
+        { label: 'LLM agents', group: 'genai', x: 22, y: 22 },
+        { label: 'RAG', group: 'genai', x: 14, y: 32 },
+        { label: 'CrewAI', group: 'genai', x: 30, y: 14 },
+        { label: 'LangChain', group: 'genai', x: 33, y: 28 },
+        { label: 'Fine-tuning', group: 'genai', x: 12, y: 15 },
+        { label: 'Prompt engineering', group: 'genai', x: 24, y: 38 },
+        { label: 'LLM evaluation', group: 'genai', x: 38, y: 40 },
+        { label: 'Whisper', group: 'genai', x: 8, y: 46 },
+        { label: 'Two-tower recommender', group: 'reco', x: 66, y: 18 },
+        { label: 'Market basket analysis', group: 'reco', x: 78, y: 26 },
+        { label: 'Propensity models', group: 'reco', x: 60, y: 32 },
+        { label: 'Segmentation API', group: 'reco', x: 72, y: 40 },
+        { label: 'CLTV (Pareto-NBD)', group: 'reco', x: 86, y: 14 },
+        { label: 'A/B testing', group: 'reco', x: 50, y: 46 },
+        { label: 'ARIMAX', group: 'forecast', x: 20, y: 74 },
+        { label: 'Kalman filters', group: 'forecast', x: 10, y: 84 },
+        { label: 'Sales forecasting', group: 'forecast', x: 30, y: 66 },
+        { label: 'SSTG drivers', group: 'forecast', x: 38, y: 80 },
+        { label: 'Market mix modelling', group: 'mmm', x: 66, y: 70 },
+        { label: 'Bayesian MMM', group: 'mmm', x: 76, y: 80 },
+        { label: 'BFGS optimiser', group: 'mmm', x: 58, y: 84 },
+        { label: 'Response curves', group: 'mmm', x: 84, y: 64 },
+        { label: 'Voronoi planning', group: 'research', x: 92, y: 90 },
+    ],
+};
+
 // ---- Things I've built ------------------------------------------------------------------
 
 export const BUILT = [
     { title: 'Travelator', line: 'Turn a trip into a reel on a map: photos are placed by GPS and named after the nearest landmark.', tags: ['React', 'Remotion', 'Maps'], href: LINKS.travelator, source: 'https://github.com/adarshnair01/travelator', image: '/tools/travelator.webp' },
     { title: 'Lyric Studio', line: 'Painted lyric videos from a song. Whisper transcribes the lyrics in the browser, on WebGPU where available.', tags: ['Whisper', 'WebGPU', 'WebGL'], href: LINKS.lyricsStudio, source: 'https://github.com/adarshnair01/lyrics-studio', image: '/tools/lyrics-studio.webp' },
-    { title: 'Kawkit', line: 'Bayesian marketing mix modelling: upload spend and revenue, get a budget split with probability ranges.', tags: ['PyMC', 'Supabase', 'React'], href: 'https://adarshnair.in/kawkit/', source: 'https://github.com/adarshnair01/kawkit' },
-    { title: 'DataCanvas', line: 'Drag-and-drop charts and dashboards from CSV and Excel, powered by DuckDB, in the browser or on the desktop.', tags: ['DuckDB-Wasm', 'Tauri', 'ECharts'], href: 'https://adarshnair.in/data_canvas/', source: 'https://github.com/adarshnair01/data_canvas' },
-    { title: 'Shipping schedule extractor', line: 'Reads shipping schedules from PDFs with Gemini and OCR, and scores its own confidence for every row.', tags: ['Gemini', 'PaddleOCR', 'FastAPI'], source: 'https://github.com/adarshnair01/ship-detail-extractor' },
-    { title: 'Voronoi path planning', line: 'The motion-planning research from my M.Tech, now an IEEE paper.', tags: ['Robotics', 'Optimisation'], source: 'https://github.com/adarshnair01/Voronoi-Path-Planning' },
+    { title: 'Kawkit', line: 'Bayesian marketing mix modelling: upload spend and revenue, get a budget split with probability ranges.', tags: ['PyMC', 'Supabase', 'React'], href: 'https://adarshnair.in/kawkit/', source: 'https://github.com/adarshnair01/kawkit', image: '/tools/kawkit.webp' },
+    { title: 'DataCanvas', line: 'Drag-and-drop charts and dashboards from CSV and Excel, powered by DuckDB, in the browser or on the desktop.', tags: ['DuckDB-Wasm', 'Tauri', 'ECharts'], href: 'https://adarshnair.in/data_canvas/', source: 'https://github.com/adarshnair01/data_canvas', image: '/tools/datacanvas.webp', imageNote: 'Dashboard built from a sample sales file' },
+    { title: 'Shipping schedule extractor', line: 'Reads shipping schedules from PDFs with Gemini and OCR, and scores its own confidence for every row.', tags: ['Gemini', 'PaddleOCR', 'FastAPI'], source: 'https://github.com/adarshnair01/ship-detail-extractor', image: '/tools/ship-extractor.webp', imageNote: 'Dashboard with demo rows' },
+    { title: 'Voronoi path planning', line: 'The motion-planning research from my M.Tech, now an IEEE paper.', tags: ['Robotics', 'Optimisation'], source: 'https://github.com/adarshnair01/Voronoi-Path-Planning', image: '/tools/voronoi.webp' },
 ];
 
 export const WRITING = [
