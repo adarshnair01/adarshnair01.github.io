@@ -2,7 +2,7 @@
 
 // To link a PDF instead, put the file in /public (e.g. public/Adarsh_Nair_Resume.pdf)
 // and change this to '/Adarsh_Nair_Resume.pdf'.
-export const RESUME_URL = 'https://www.linkedin.com/in/adarshnair01';
+export const RESUME_URL = 'https://adarshnair.in/blog/cv/';
 
 export const LINKS = {
     github: 'https://github.com/adarshnair01',
