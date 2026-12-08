@@ -1,6 +1,7 @@
 // What Adarsh builds with LLMs, each capability tied to shipped work.
 import { Bot, Database, FlaskConical, ShieldCheck } from 'lucide-react';
 import { AI_CAPABILITIES, GENAI_STACK } from '../data/profile';
+import EmbeddingMap from './EmbeddingMap';
 import { Reveal, Section } from './ui';
 
 const ICONS = { rag: Database, agents: Bot, finetune: FlaskConical, eval: ShieldCheck };
@@ -25,6 +26,11 @@ export default function GenAI() {
                     );
                 })}
             </div>
+            <Reveal className="mt-10">
+                <h3 className="m-0 font-serif text-2xl font-medium">My work as an embedding space</h3>
+                <p className="mt-2 mb-5 max-w-2xl text-[15px] leading-relaxed">Everything I work on, laid out the way a model would see it: related skills sit together. Point at any of them to see its nearest neighbours.</p>
+                <EmbeddingMap />
+            </Reveal>
             <Reveal className="mt-8 flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-line px-5 py-4">
                 <span className="eyebrow mr-2">GenAI stack</span>
                 {GENAI_STACK.map((t) => <span key={t} className="chip">{t}</span>)}

@@ -53,6 +53,11 @@ function Pipeline({ steps, caseId }) {
                     </motion.p>
                 </AnimatePresence>
             </div>
+            <p className="m-0 mt-3 overflow-hidden text-ellipsis whitespace-nowrap rounded-lg bg-ink px-3 py-2 font-mono text-[11px] text-white/70 sm:text-xs" aria-hidden="true">
+                <span className="text-white/40">[{active + 1}/{steps.length}]</span> {steps[active].name.toLowerCase().replace(/\s+/g, '_')}
+                <span className="text-white/40"> → </span>
+                {steps[active].log ? <span className="text-[#9fb2f5]">{steps[active].log}</span> : <span className="text-[#7fd1ae]">ok</span>}
+            </p>
         </div>
     );
 }
