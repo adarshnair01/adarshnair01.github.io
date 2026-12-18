@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/field.js"></script>
+    <style>
+      @font-face { font-family: "Space Grotesk"; font-weight: 500; src: url("assets/fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Space Grotesk"; font-weight: 700; src: url("assets/fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #07090d; }
+      #v-ground { position: absolute; inset: 0; background: radial-gradient(90% 50% at 50% 32%, #101631 0%, #07090d 72%); }
+      #v-field { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      .v-block { position: absolute; left: 120px; width: 768px; }
+      .v-hd { font-family: "Space Grotesk"; font-weight: 500; color: #fff; letter-spacing: -0.03em; line-height: 1.05; }
+      .v-hd span { display: inline-block; }
+      .v-lab { margin-top: 22px; font-family: Inter; font-size: 44px; line-height: 1.25; color: #aab2c5; }
+      .v-big { font-family: "Space Grotesk"; font-weight: 500; font-size: 260px; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+      #v-hook { top: 960px; font-size: 74px; }
+      #v-hook em { font-style: normal; color: #8ea2ff; }
+      #v-n1, #v-n2 { top: 860px; }
+      #v-tools { top: 400px; }
+      #v-grid { margin-top: 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      #v-grid img { display: block; width: 100%; height: 200px; object-fit: cover; object-position: top; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); }
+      #v-end { top: 960px; text-align: center; }
+      #v-url { margin-top: 30px; font-family: "JetBrains Mono"; font-size: 40px; color: #8ea2ff; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="vertical" data-start="0" data-duration="21" data-width="1080" data-height="1920">
+      <div id="v-ground"></div>
+      <canvas id="v-field" class="clip" data-start="0" data-duration="21" data-track-index="0"></canvas>
+      <h1 id="v-hook" class="v-block v-hd"><span>I</span> <span>put</span> <span><em>machine</em></span> <span><em>learning</em></span> <span>and</span> <span><em>LLM</em></span> <span><em>agents</em></span> <span>into</span> <span>production.</span></h1>
+      <div id="v-n1" class="v-block"><p class="v-big" style="color:#6d8bff"><span id="v-c1">0</span>%</p><p class="v-lab">of KFC India customer inquiries, answered by a GenAI agent</p></div>
+      <div id="v-n2" class="v-block"><p class="v-big" style="color:#34d399"><span id="v-c2">0</span>M+</p><p class="v-lab">recommendations a day, served in 50 ms</p></div>
+      <div id="v-tools" class="v-block">
+        <p class="v-hd" style="font-size:72px">Built on weekends.</p>
+        <div id="v-grid">
+          <img src="assets/tools/travelator.webp" alt="" /><img src="assets/tools/lyrics-studio.webp" alt="" />
+          <img src="assets/tools/kawkit.webp" alt="" /><img src="assets/tools/datacanvas.webp" alt="" />
+          <img src="assets/tools/ship-extractor.webp" alt="" /><img src="assets/tools/voronoi.webp" alt="" />
+        </div>
+      </div>
+      <div id="v-end" class="v-block"><p class="v-hd" style="font-size:96px">Let’s build something.</p><p id="v-url">adarshnair.in</p></div>
+    </div>
+    <script>
+      window.mountField('v-field', {
+        W: 1080, H: 1920, N: 2200, cy: 0.27, nameLines: ['ADARSH', 'NAIR'], nameWidth: 0.66,
+        keys: [[0, 'noise', 1], [0.4, 'name', 1.4], [3.6, 'clusters', 1.0], [8, 'towers', 1.0], [12.5, 'dust', 0.8], [17, 'converge', 1.2]],
+      });
+      const tl = gsap.timeline({ paused: true });
+      // The hook line is on screen from the first frame.
+      tl.to("#v-hook span", { opacity: 0, filter: "blur(8px)", duration: 0.2, stagger: 0.03, ease: "power3.in" }, 3.3);
+      const count = (sel, to, at) => { const el = document.querySelector(sel); const o = { v: 0 }; tl.fromTo(o, { v: 0 }, { v: to, duration: 1.2, ease: "expo.out", onUpdate: () => { el.textContent = Math.round(o.v); } }, at); };
+      tl.fromTo("#v-n1", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 3.8);
+      count("#v-c1", 85, 3.8);
+      tl.to("#v-n1", { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power3.in" }, 7.7);
+      tl.fromTo("#v-n2", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out", immediateRender: false }, 8.3);
+      count("#v-c2", 7, 8.3);
+      tl.to("#v-n2", { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power3.in" }, 12.2);
+      tl.fromTo("#v-tools > p", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out", immediateRender: false }, 12.7);
+      tl.fromTo("#v-grid img", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.3, ease: "expo.out", immediateRender: false }, 13.1);
+      tl.to("#v-tools", { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power3.in" }, 16.7);
+      tl.fromTo("#v-end > *", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, stagger: 0.4, ease: "power4.out", immediateRender: false }, 18.2);
+      gsap.set(["#v-n2", "#v-tools > p", "#v-grid img", "#v-end > *"], { opacity: 0 });
+      window.__timelines["vertical"] = tl;
+    </script>
+  </body>
+</html>

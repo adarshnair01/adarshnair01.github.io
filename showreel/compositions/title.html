@@ -1,0 +1,18 @@
+<template>
+  <style>
+    @font-face { font-family: "Space Grotesk"; font-weight: 500; src: url("assets/fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Space Grotesk"; font-weight: 700; src: url("assets/fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+    #root { position: absolute; inset: 0; }
+    #title-tag { position: absolute; left: 0; right: 0; top: 700px; text-align: center; font-family: "JetBrains Mono"; font-size: 30px; letter-spacing: 0.08em; color: #8ea2ff; }
+    #title-tag span { display: inline-block; }
+  </style>
+  <div id="root" data-composition-id="title" data-width="1920" data-height="1080">
+    <p id="title-tag"><span>data science</span> <span>·</span> <span>GenAI</span> <span>·</span> <span>ML engineering</span></p>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#title-tag span", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.067, ease: "power4.out" }, 2.3);
+    tl.to("#title-tag span", { opacity: 0, filter: "blur(8px)", duration: 0.2, stagger: 0.03, ease: "power3.in" }, 3.55);
+    window.__timelines["title"] = tl;
+  </script>
+</template>

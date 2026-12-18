@@ -27,7 +27,8 @@ export function ReelBand({ onOpen }) {
     const ref = useRef(null);
     const [on, setOn] = useState(false);
     useEffect(() => {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+        // Autoplay the muted loop only on wide screens with data to spare; elsewhere the poster shows.
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.innerWidth < 900 || navigator.connection?.saveData) return undefined;
         const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { rootMargin: '0px' });
         if (ref.current) io.observe(ref.current);
         return () => io.disconnect();

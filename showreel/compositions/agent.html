@@ -1,0 +1,48 @@
+<template>
+  <style>
+    @font-face { font-family: "Space Grotesk"; font-weight: 500; src: url("assets/fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Space Grotesk"; font-weight: 700; src: url("assets/fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+    .eb { font-family: "JetBrains Mono"; font-size: 28px; letter-spacing: 0.1em; text-transform: uppercase; color: #8ea2ff; }
+    .hd { font-family: "Space Grotesk"; font-weight: 500; font-size: 76px; letter-spacing: -0.03em; line-height: 1.05; color: #fff; }
+    .hd span { display: inline-block; }
+    #root { position: absolute; inset: 0; }
+    #ag-head { position: absolute; left: 200px; top: 150px; }
+    #ag-head .hd { margin-top: 18px; }
+    .ag-step { position: absolute; top: 722px; width: 280px; margin-left: -140px; text-align: center; font-family: "JetBrains Mono"; font-size: 28px; color: #5d6477; }
+    .ag-step b { display: block; margin: 0 auto 10px; width: 14px; height: 14px; border-radius: 50%; background: #2a3150; }
+    #ag-res { position: absolute; left: 200px; right: 200px; top: 830px; display: flex; gap: 120px; }
+    .ag-r { display: flex; align-items: baseline; gap: 22px; }
+    .ag-r p:first-child { font-family: "Space Grotesk"; font-weight: 500; font-size: 84px; letter-spacing: -0.03em; color: #fff; }
+    .ag-r p:last-child { font-family: Inter; font-size: 32px; color: #aab2c5; }
+  </style>
+  <div id="root" data-composition-id="agent" data-width="1920" data-height="1080">
+    <div id="ag-head">
+      <p class="eb" id="ag-eb">Case study · GenAI agent</p>
+      <h1 class="hd" id="ag-title"><span>A</span> <span>WhatsApp</span> <span>agent</span> <span>for</span> <span>KFC</span> <span>India.</span></h1>
+    </div>
+    <p class="ag-step" id="ag-s0" style="left:340px"><b></b>receive</p>
+    <p class="ag-step" id="ag-s1" style="left:650px"><b></b>retrieve</p>
+    <p class="ag-step" id="ag-s2" style="left:960px"><b></b>plan and act</p>
+    <p class="ag-step" id="ag-s3" style="left:1270px"><b></b>answer</p>
+    <p class="ag-step" id="ag-s4" style="left:1580px"><b></b>evaluate</p>
+    <div id="ag-res">
+      <div class="ag-r" id="ag-r0"><p>45 s → 12 s</p><p>average response</p></div>
+      <div class="ag-r" id="ag-r1"><p style="color:#6d8bff">85%</p><p>inquiries automated</p></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#ag-eb", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 0.3);
+    tl.fromTo("#ag-title span", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.067, ease: "power4.out" }, 0.5);
+    tl.fromTo(".ag-step", { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.06 }, 1.0);
+    for (let k = 0; k < 5; k += 1) {
+      const at = 1.4 + k * 0.65;
+      tl.fromTo("#ag-s" + k, { color: "#5d6477" }, { color: "#e8ebf3", duration: 0.25, immediateRender: false }, at);
+      tl.fromTo("#ag-s" + k + " b", { backgroundColor: "#2a3150", scale: 1 }, { backgroundColor: "#8ea2ff", scale: 1.4, duration: 0.3, ease: "expo.out", immediateRender: false }, at);
+    }
+    tl.fromTo("#ag-r0", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 4.8);
+    tl.fromTo("#ag-r1", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 5.15);
+    tl.to("#root > *", { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power3.in" }, 6.75);
+    window.__timelines["agent"] = tl;
+  </script>
+</template>

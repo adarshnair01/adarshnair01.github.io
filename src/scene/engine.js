@@ -21,7 +21,7 @@ attribute vec3 aFlowTo;
 attribute float aPartFrom;
 attribute float aPartTo;
 attribute float aRand;
-uniform float uMorph, uTime, uSwirl, uSize, uScale, uFocus, uFocusMix, uFlow, uDim, uIdle;
+uniform float uMorph, uTime, uSwirl, uSize, uScale, uFocus, uFocusMix, uFlow, uDim, uIdle, uGain;
 uniform vec2 uMouse;
 uniform float uRepel, uAspect;
 varying vec3 vColor;
@@ -64,7 +64,7 @@ void main() {
     float hit = abs(part - uFocus) < 0.5 ? 1.0 : 0.0;
     float bright = mix(1.0, mix(0.35, 1.6, hit), uFocusMix);
 
-    vColor = mix(aColFrom, aColTo, m) * bright * uDim * 1.45;
+    vColor = mix(aColFrom, aColTo, m) * bright * uDim * uGain;
     vFade = 1.0;
     gl_PointSize = max(1.5, uSize * uScale * (0.65 + aRand * 0.8) * (0.85 + hit * uFocusMix * 0.35) / -mv.z);
 }
@@ -108,7 +108,9 @@ export function supportsWebGL() {
 export function createStage(canvas, { order, groups, reduced = false, onHover, onIntro } = {}) {
     const w0 = window.innerWidth;
     const lowPower = (navigator.hardwareConcurrency || 8) <= 4 || navigator.connection?.saveData === true;
-    const forced = new URLSearchParams(window.location.search).get('stage');
+    const params = new URLSearchParams(window.location.search);
+    const forced = params.get('stage');
+    const keepBloom = params.get('bloom') === 'on';
     const tier = ['desktop', 'tablet', 'phone', 'low'].includes(forced) ? forced : lowPower ? 'low' : w0 >= 1024 ? 'desktop' : w0 >= 640 ? 'tablet' : 'phone';
     const N = { desktop: 6000, tablet: 4000, phone: 2500, low: 1500 }[tier];
     const dpr = Math.min(window.devicePixelRatio || 1, tier === 'desktop' ? 2 : 1.5);
@@ -157,7 +159,7 @@ export function createStage(canvas, { order, groups, reduced = false, onHover, o
         uMorph: { value: 0 }, uTime: { value: 0 }, uSwirl: { value: 0 },
         uSize: { value: 0.03 }, uScale: { value: 1 },
         uFocus: { value: -1 }, uFocusMix: { value: 0 },
-        uFlow: { value: reduced ? 0 : 1 }, uDim: { value: 1 }, uIdle: { value: reduced ? 0 : 1 },
+        uFlow: { value: reduced ? 0 : 1 }, uGain: { value: 1.45 }, uDim: { value: 1 }, uIdle: { value: reduced ? 0 : 1 },
         uMouse: { value: new Vector2(9, 9) }, uRepel: { value: 0.2 }, uAspect: { value: 1 },
     };
     const mat = new ShaderMaterial({
@@ -190,7 +192,7 @@ export function createStage(canvas, { order, groups, reduced = false, onHover, o
     function buildComposer() {
         composer = new EffectComposer(renderer);
         composer.addPass(new RenderPass(scene, camera));
-        bloom = new UnrealBloomPass(new Vector2(256, 256), 0.9, 0.6, 0.2);
+        bloom = new UnrealBloomPass(new Vector2(256, 256), 0.5, 0.55, 0.3);
         composer.addPass(bloom);
         composer.addPass(new OutputPass());
     }
@@ -268,7 +270,7 @@ export function createStage(canvas, { order, groups, reduced = false, onHover, o
         window.__stageFps = 0.9 * (window.__stageFps || 60) + 0.1 / Math.max(dt, 1e-3);
 
         // Drop bloom if the device can't keep up.
-        if (composer && dt > 1 / 38) { slow += dt; if (slow > 2) { composer = null; bloomOn = false; } } else slow = Math.max(0, slow - dt * 0.5);
+        if (composer && !keepBloom && dt > 1 / 38) { slow += dt; if (slow > 2) { composer = null; bloomOn = false; } } else slow = Math.max(0, slow - dt * 0.5);
 
         const [fi, ti] = state.pair;
         let a = order[fi];
@@ -361,7 +363,8 @@ export function createStage(canvas, { order, groups, reduced = false, onHover, o
         U.uFocus.value = state.focusId;
         U.uFocusMix.value = state.focusMix;
 
-        if (bloom) bloom.strength = 0.85 + ((ka === 'contact' ? 1 - cm : 0) + (kb === 'contact' ? cm : 0)) * 0.6;
+        if (bloom) bloom.strength = 0.45 + ((ka === 'contact' ? 1 - cm : 0) + (kb === 'contact' ? cm : 0)) * 0.45;
+        U.uGain.value = composer && bloomOn ? 1.0 : 1.45;
         if (composer && bloomOn) composer.render(dt);
         else renderer.render(scene, camera);
     }
