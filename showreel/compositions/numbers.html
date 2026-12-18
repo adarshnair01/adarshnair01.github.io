@@ -1,0 +1,39 @@
+<template>
+  <style>
+    @font-face { font-family: "Space Grotesk"; font-weight: 500; src: url("assets/fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Space Grotesk"; font-weight: 700; src: url("assets/fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+    #root { position: absolute; inset: 0; }
+    #num-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,9,13,0.92) 0%, rgba(7,9,13,0.6) 45%, rgba(7,9,13,0) 75%); }
+    .num-item { position: absolute; left: 200px; top: 330px; width: 1200px; }
+    .num-value { font-family: "Space Grotesk"; font-weight: 500; font-size: 230px; line-height: 1; letter-spacing: -0.04em; color: #fff; font-variant-numeric: tabular-nums; }
+    .num-value em { font-style: normal; color: #8b93a7; font-size: 110px; letter-spacing: -0.02em; }
+    .num-label { margin-top: 28px; font-family: Inter; font-size: 44px; color: #aab2c5; max-width: 1000px; line-height: 1.25; }
+    #num-source { position: absolute; left: 200px; bottom: 120px; font-family: "JetBrains Mono"; font-size: 28px; color: #5d6477; }
+  </style>
+  <div id="root" data-composition-id="numbers" data-width="1920" data-height="1080">
+    <div id="num-shade"></div>
+    <div class="num-item" id="num-0"><p class="num-value"><span class="num-count" data-to="10">0</span></p><p class="num-label">years building ML</p></div>
+    <div class="num-item" id="num-1"><p class="num-value" style="color:#6d8bff"><span class="num-count" data-to="85">0</span>%</p><p class="num-label">inquiries automated by AI</p></div>
+    <div class="num-item" id="num-2"><p class="num-value" style="color:#34d399"><span class="num-count" data-to="7">0</span>M+</p><p class="num-label">recommendations a day</p></div>
+    <div class="num-item" id="num-3"><p class="num-value"><span class="num-count" data-to="9">0</span></p><p class="num-label">data scientists led</p></div>
+    <p id="num-source">source: résumé, 2025</p>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#num-shade", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.inOut" }, 0);
+    tl.fromTo("#num-source", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.3);
+    [0, 1, 2, 3].forEach((k) => {
+      const at = 0.15 + k * 1.95;
+      const item = "#num-" + k;
+      const count = document.querySelector(item + " .num-count");
+      const to = Number(count.dataset.to);
+      tl.fromTo(item, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out", immediateRender: k === 0 }, at);
+      const o = { v: 0 };
+      tl.fromTo(o, { v: 0 }, { v: to, duration: 0.8, ease: "expo.out", onUpdate: () => { count.textContent = Math.round(o.v); } }, at);
+      if (k < 3) tl.to(item, { opacity: 0, filter: "blur(8px)", duration: 0.15, ease: "power3.in" }, at + 1.8);
+    });
+    gsap.set(["#num-1", "#num-2", "#num-3"], { opacity: 0 });
+    tl.to(["#num-3", "#num-source", "#num-shade"], { opacity: 0, duration: 0.2, ease: "power3.in" }, 7.75);
+    window.__timelines["numbers"] = tl;
+  </script>
+</template>

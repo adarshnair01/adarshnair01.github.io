@@ -1,0 +1,39 @@
+<template>
+  <style>
+    @font-face { font-family: "Space Grotesk"; font-weight: 500; src: url("assets/fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Space Grotesk"; font-weight: 700; src: url("assets/fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+    .eb { font-family: "JetBrains Mono"; font-size: 28px; letter-spacing: 0.1em; text-transform: uppercase; color: #8ea2ff; }
+    .hd { font-family: "Space Grotesk"; font-weight: 500; font-size: 76px; letter-spacing: -0.03em; line-height: 1.05; color: #fff; }
+    .hd span { display: inline-block; }
+    #root { position: absolute; inset: 0; }
+    #rc-head { position: absolute; left: 0; right: 0; top: 90px; text-align: center; }
+    #rc-head .hd { margin-top: 14px; font-size: 64px; }
+    .rc-tw { position: absolute; top: 845px; width: 300px; margin-left: -150px; text-align: center; font-family: "JetBrains Mono"; font-size: 28px; color: #aab2c5; }
+    #rc-count { position: absolute; left: 0; right: 0; top: 405px; text-align: center; font-family: "Space Grotesk"; font-weight: 500; font-size: 150px; letter-spacing: -0.04em; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 40px rgba(7,9,13,0.9); }
+    #rc-sub { position: absolute; left: 0; right: 0; top: 585px; text-align: center; font-family: Inter; font-size: 36px; color: #e8ebf3; text-shadow: 0 0 24px rgba(7,9,13,0.95); }
+    #rc-sub span { color: #34d399; }
+  </style>
+  <div id="root" data-composition-id="reco" data-width="1920" data-height="1080">
+    <div id="rc-head">
+      <p class="eb" id="rc-eb">Case study · personalisation</p>
+      <h1 class="hd" id="rc-title"><span>A</span> <span>two-tower</span> <span>recommender</span> <span>across</span> <span>markets.</span></h1>
+    </div>
+    <p class="rc-tw" id="rc-u" style="left:600px">user tower</p>
+    <p class="rc-tw" id="rc-i" style="left:1320px">item tower</p>
+    <p id="rc-count">0</p>
+    <p id="rc-sub">requests a day · <span>50 ms</span> responses · <span>+70%</span> engagement</p>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#rc-eb", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.3);
+    tl.fromTo("#rc-title span", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.067, ease: "power4.out" }, 0.45);
+    tl.fromTo(".rc-tw", { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.1 }, 1.1);
+    const el = document.getElementById("rc-count");
+    const o = { v: 0 };
+    tl.fromTo("#rc-count", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 1.8);
+    tl.fromTo(o, { v: 0 }, { v: 7000000, duration: 1.5, ease: "expo.out", onUpdate: () => { el.textContent = Math.round(o.v).toLocaleString("en-US") + (o.v > 6999990 ? "+" : ""); } }, 1.8);
+    tl.fromTo("#rc-sub", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 3.2);
+    tl.to("#root > *", { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power3.in" }, 5.75);
+    window.__timelines["reco"] = tl;
+  </script>
+</template>

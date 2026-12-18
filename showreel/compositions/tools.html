@@ -1,0 +1,39 @@
+<template>
+  <style>
+    @font-face { font-family: "Space Grotesk"; font-weight: 500; src: url("assets/fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Space Grotesk"; font-weight: 700; src: url("assets/fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+    .eb { font-family: "JetBrains Mono"; font-size: 28px; letter-spacing: 0.1em; text-transform: uppercase; color: #8ea2ff; }
+    .hd { font-family: "Space Grotesk"; font-weight: 500; font-size: 76px; letter-spacing: -0.03em; line-height: 1.05; color: #fff; }
+    .hd span { display: inline-block; }
+    #root { position: absolute; inset: 0; }
+    #tl-head { position: absolute; left: 200px; top: 110px; }
+    #tl-head .hd { margin-top: 14px; font-size: 64px; }
+    #tl-grid { position: absolute; left: 200px; top: 330px; width: 1520px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .tl-card { border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #0b0e16; }
+    .tl-card img { display: block; width: 100%; height: 250px; object-fit: cover; object-position: top; }
+    .tl-card p { padding: 14px 18px; font-family: Inter; font-weight: 700; font-size: 28px; color: #fff; }
+  </style>
+  <div id="root" data-composition-id="tools" data-width="1920" data-height="1080">
+    <div id="tl-head">
+      <p class="eb" id="tl-eb">Built on weekends</p>
+      <h1 class="hd" id="tl-title"><span>Open</span> <span>tools</span> <span>I</span> <span>design,</span> <span>build</span> <span>and</span> <span>ship.</span></h1>
+    </div>
+    <div id="tl-grid">
+      <div class="tl-card"><img src="assets/tools/travelator.webp" alt="" /><p>Travelator</p></div>
+      <div class="tl-card"><img src="assets/tools/lyrics-studio.webp" alt="" /><p>Lyric Studio</p></div>
+      <div class="tl-card"><img src="assets/tools/kawkit.webp" alt="" /><p>Kawkit</p></div>
+      <div class="tl-card"><img src="assets/tools/datacanvas.webp" alt="" /><p>DataCanvas</p></div>
+      <div class="tl-card"><img src="assets/tools/ship-extractor.webp" alt="" /><p>Shipping schedule extractor</p></div>
+      <div class="tl-card"><img src="assets/tools/voronoi.webp" alt="" /><p>Voronoi path planning</p></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#tl-eb", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.2);
+    tl.fromTo("#tl-title span", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.067, ease: "power4.out" }, 0.35);
+    tl.fromTo(".tl-card", { opacity: 0, y: 60, scale: 1.04 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, stagger: 0.4, ease: "expo.out" }, 1.0);
+    tl.to(".tl-card", { opacity: 0, filter: "blur(8px)", duration: 0.2, stagger: 0.04, ease: "power3.in" }, 8.4);
+    tl.to("#tl-head", { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power3.in" }, 8.5);
+    window.__timelines["tools"] = tl;
+  </script>
+</template>

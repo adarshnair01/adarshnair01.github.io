@@ -1,36 +1,62 @@
-// Shared building blocks: page sections with an editorial header, and a gentle reveal.
-// Each section's label reads like a notebook cell, In [n]: name, in page order.
+// Shared building blocks. A Section is copy on the left over the 3D stage; its heading
+// plays a short sting (number in, title wiped on, a scan line) the first time it's seen.
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import Parallax from './Parallax';
+import useInViewOnce from '../hooks/useInViewOnce';
 
-const CELLS = ['about', 'ai', 'work', 'experience', 'credentials', 'skills', 'built', 'writing'];
-const snake = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-
-export function Section({ id, eyebrow, title, intro, children, className = '' }) {
+export function Sting({ n, eyebrow, id, children, className = '' }) {
+    const ref = useRef(null);
+    const seen = useInViewOnce(ref);
     return (
-        <section id={id} aria-labelledby={`${id}-title`} className={`border-t border-line ${className}`}>
-            <div className="mx-auto max-w-page px-5 py-20 sm:px-8 sm:py-24">
-                <div className="grid gap-6 lg:grid-cols-[220px_1fr] lg:gap-12">
-                    <p className="m-0 font-mono text-xs lg:pt-3">
-                        <span className="text-accent">In [{CELLS.indexOf(id) + 1}]:</span> <span className="text-muted">{snake(eyebrow)}</span>
-                    </p>
-                    <Parallax speed={0.08}>
-                        <h2 id={`${id}-title`} className="m-0 max-w-3xl font-serif text-[clamp(30px,3.6vw,44px)] font-medium leading-[1.12] tracking-[-0.01em]">{title}</h2>
-                        {intro && <p className="mt-4 mb-0 max-w-2xl text-[17px] leading-relaxed text-body">{intro}</p>}
-                    </Parallax>
-                </div>
-                <div className="mt-12">{children}</div>
+        <div ref={ref} className={`sting ${seen ? 'in' : ''}`}>
+            <p className="eyebrow relative m-0 inline-block">
+                <span className="sting-num text-light">{n}</span> <span className="sting-num" style={{ transitionDelay: '80ms' }}>· {eyebrow}</span>
+                <span className="sting-scan" aria-hidden="true" />
+            </p>
+            <h2 id={id} className={`h2 mt-4 ${className}`}><span className="sting-title">{children}</span></h2>
+        </div>
+    );
+}
+
+export function Section({ id, n, eyebrow, title, intro, children, className = '', titleClass = '' }) {
+    return (
+        <section id={id} aria-labelledby={`${id}-title`} className={`relative ${className}`}>
+            <div className="mx-auto max-w-page px-4 pb-[72px] pt-[88px] sm:px-8 lg:pb-[120px] lg:pt-[140px]">
+                <Sting n={n} eyebrow={eyebrow} id={`${id}-title`} className={titleClass}>{title}</Sting>
+                {intro && <p className="lede">{intro}</p>}
+                <div className="mt-10">{children}</div>
             </div>
         </section>
     );
 }
 
-export function Reveal({ children, delay = 0, className = '', as = 'div' }) {
+export function Reveal({ children, delay = 0, className = '', as = 'div', ...rest }) {
     const M = motion[as];
     return (
         <M className={className} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}>
+            viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }} {...rest}>
             {children}
         </M>
     );
+}
+
+// A number that scrambles through digits, then settles ("decode"), once it's seen.
+export function Decode({ value, className = '' }) {
+    const ref = useRef(null);
+    const seen = useInViewOnce(ref, '0px');
+    const [text, setText] = useState(value);
+    useEffect(() => {
+        if (!seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+        const start = performance.now();
+        let raf = 0;
+        const tick = (now) => {
+            const t = Math.min(1, (now - start) / 900);
+            const settled = Math.floor(t * value.length);
+            setText(value.split('').map((ch, i) => (i < settled || !/\d/.test(ch) ? ch : String(Math.floor(Math.random() * 10)))).join(''));
+            if (t < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(raf);
+    }, [seen, value]);
+    return <span ref={ref} className={`tabular-nums ${className}`} aria-label={value}><span aria-hidden="true">{text}</span></span>;
 }

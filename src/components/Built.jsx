@@ -1,42 +1,92 @@
-import { ArrowUpRight, Github } from 'lucide-react';
+// Built on weekends: the tool screenshots on an arc of 3D screens. Hover or arrow keys
+// bring a screen to the front; on phones it is a row you swipe.
+import { useState } from 'react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Github } from 'lucide-react';
 import { BUILT } from '../data/profile';
-import Parallax from './Parallax';
-import { Reveal, Section } from './ui';
+import { Reveal, Sting } from './ui';
 
 const host = (url) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
-export default function Built() {
+function Screen({ b, eager }) {
     return (
-        <Section id="built" eyebrow="Built on weekends" title="Open tools I design, build and ship myself."
-            intro="Small products that keep my engineering sharp, from in-browser speech recognition to Bayesian modelling.">
-            <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
-                {BUILT.map((b, i) => (
-                    <Reveal as="li" key={b.title} delay={(i % 3) * 0.05} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-card">
-                        {b.image && (
-                            <div className="border-b border-line bg-paper">
-                                <div className="flex items-center gap-2 px-3 py-2" aria-hidden="true">
-                                    <span className="flex gap-1"><i className="h-2 w-2 rounded-full bg-line" /><i className="h-2 w-2 rounded-full bg-line" /><i className="h-2 w-2 rounded-full bg-line" /></span>
-                                    <span className="min-w-0 flex-1 truncate rounded-md border border-line bg-card px-2 py-0.5 font-mono text-[10px] text-muted">{host(b.href || b.source)}</span>
-                                </div>
-                                <a href={b.href || b.source} tabIndex={-1} aria-hidden="true" className="relative block aspect-[16/9] overflow-hidden border-t border-line bg-card">
-                                    <Parallax speed={0.1} className="absolute inset-x-0 -top-[8%] h-[116%]">
-                                        <img src={b.image} alt="" loading="lazy" decoding="async" width="1600" height="900" className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]" />
-                                    </Parallax>
-                                    {b.imageNote && <span className="absolute bottom-2 right-2 rounded bg-ink/75 px-1.5 py-0.5 font-mono text-[10px] text-white">{b.imageNote}</span>}
-                                </a>
-                            </div>
-                        )}
-                        <div className="flex flex-1 flex-col p-5">
-                            <h3 className="m-0 text-lg font-semibold">
-                                {b.href ? <a href={b.href} className="inline-flex items-center gap-1 hover:text-accent">{b.title}<ArrowUpRight size={16} aria-hidden="true" /></a> : b.title}
-                            </h3>
-                            <p className="mt-2 mb-0 text-[15px] leading-relaxed">{b.line}</p>
-                            <div className="mt-4 flex flex-wrap gap-1.5">{b.tags.map((t) => <span key={t} className="chip">{t}</span>)}</div>
-                            <a href={b.source} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-muted hover:text-ink"><Github size={15} aria-hidden="true" /> Source code</a>
+        <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0b0e16] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)]">
+            <div className="flex items-center gap-2 border-b border-white/10 px-3 py-2" aria-hidden="true">
+                <span className="flex gap-1"><i className="h-2 w-2 rounded-full bg-white/15" /><i className="h-2 w-2 rounded-full bg-white/15" /><i className="h-2 w-2 rounded-full bg-white/15" /></span>
+                <span className="min-w-0 flex-1 truncate rounded-md bg-white/5 px-2 py-0.5 font-mono text-[10px] text-muted">{host(b.href || b.source)}</span>
+            </div>
+            <div className="relative aspect-[16/9]">
+                <img src={b.image} alt={`${b.title} screenshot`} loading={eager ? 'eager' : 'lazy'} decoding="async" width="1600" height="900" className="h-full w-full object-cover object-top" />
+                {b.imageNote && <span className="absolute bottom-2 right-2 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[10px] text-white">{b.imageNote}</span>}
+            </div>
+        </div>
+    );
+}
+
+export default function Built() {
+    const [active, setActive] = useState(0);
+    const go = (d) => setActive((a) => (a + d + BUILT.length) % BUILT.length);
+    const b = BUILT[active];
+
+    return (
+        <section id="built" aria-labelledby="built-title" className="relative overflow-hidden">
+            <div className="mx-auto max-w-page px-4 pb-[72px] pt-[88px] sm:px-8 lg:pb-[120px] lg:pt-[140px]">
+                <Sting n="06" eyebrow="Built on weekends" id="built-title">Open tools I design, build and ship myself.</Sting>
+                <p className="lede">Small products that keep my engineering sharp, from in-browser speech recognition to Bayesian modelling.</p>
+
+                {/* Desktop: an arc of screens in perspective. */}
+                <div className="relative mt-14 hidden h-[440px] lg:block" style={{ perspective: '1600px' }}
+                    onKeyDown={(e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); }}>
+                    {BUILT.map((x, i) => {
+                        let o = i - active;
+                        if (o > BUILT.length / 2) o -= BUILT.length;
+                        if (o < -BUILT.length / 2) o += BUILT.length;
+                        const abs = Math.abs(o);
+                        return (
+                            <a key={x.title} href={x.href || x.source} target={x.href ? undefined : '_blank'} rel={x.href ? undefined : 'noopener noreferrer'}
+                                onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} aria-label={`${x.title}: ${x.line}`}
+                                className="absolute left-1/2 top-0 block w-[560px] transition-[transform,opacity,filter] duration-700 ease-[cubic-bezier(.22,1,.36,1)]"
+                                style={{
+                                    transform: `translateX(calc(-50% + ${o * 330}px)) translateZ(${-abs * 220}px) rotateY(${-o * 24}deg)`,
+                                    opacity: abs > 2 ? 0 : 1 - abs * 0.25,
+                                    filter: abs ? 'brightness(0.55)' : 'none',
+                                    zIndex: 10 - abs,
+                                    pointerEvents: abs > 2 ? 'none' : 'auto',
+                                }}>
+                                <Screen b={x} eager={abs === 0} />
+                            </a>
+                        );
+                    })}
+                </div>
+
+                {/* Phones and tablets: a row to swipe. */}
+                <ul className="-mx-4 mt-10 flex list-none snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 lg:hidden">
+                    {BUILT.map((x) => (
+                        <li key={x.title} className="w-[84%] shrink-0 snap-center sm:w-[60%]">
+                            <a href={x.href || x.source} className="block"><Screen b={x} /></a>
+                            <p className="mt-3 mb-0 font-semibold text-white">{x.title}</p>
+                            <p className="mt-1 mb-0 text-sm leading-relaxed text-soft">{x.line}</p>
+                            <a href={x.source} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm text-muted hover:text-white"><Github size={14} aria-hidden="true" /> Source</a>
+                        </li>
+                    ))}
+                </ul>
+
+                <Reveal className="mx-auto mt-10 hidden max-w-[720px] items-start justify-between gap-8 lg:flex">
+                    <div aria-live="polite">
+                        <p className="m-0 font-mono text-xs text-light">0{active + 1} / 0{BUILT.length}</p>
+                        <h3 className="mt-2 mb-0 text-2xl font-medium">{b.title}</h3>
+                        <p className="mt-2 mb-0 max-w-[520px] text-[15px] leading-relaxed text-soft">{b.line}</p>
+                        <div className="mt-3 flex flex-wrap gap-1.5">{b.tags.map((t) => <span key={t} className="chip">{t}</span>)}</div>
+                        <div className="mt-4 flex gap-5 text-sm">
+                            {b.href && <a href={b.href} className="link inline-flex items-center gap-1">Open <ArrowUpRight size={14} aria-hidden="true" /></a>}
+                            <a href={b.source} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-1"><Github size={14} aria-hidden="true" /> Source code</a>
                         </div>
-                    </Reveal>
-                ))}
-            </ul>
-        </Section>
+                    </div>
+                    <div className="flex shrink-0 gap-2">
+                        <button type="button" onClick={() => go(-1)} aria-label="Previous tool" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white hover:border-white/40"><ChevronLeft size={18} /></button>
+                        <button type="button" onClick={() => go(1)} aria-label="Next tool" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white hover:border-white/40"><ChevronRight size={18} /></button>
+                    </div>
+                </Reveal>
+            </div>
+        </section>
     );
 }

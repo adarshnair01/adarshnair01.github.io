@@ -1,0 +1,22 @@
+<template>
+  <style>
+    @font-face { font-family: "Space Grotesk"; font-weight: 500; src: url("assets/fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Space Grotesk"; font-weight: 700; src: url("assets/fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+    .eb { font-family: "JetBrains Mono"; font-size: 28px; letter-spacing: 0.1em; text-transform: uppercase; color: #8ea2ff; }
+    .hd { font-family: "Space Grotesk"; font-weight: 500; font-size: 76px; letter-spacing: -0.03em; line-height: 1.05; color: #fff; }
+    .hd span { display: inline-block; }
+    #root { position: absolute; inset: 0; }
+    #en-title { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font-size: 104px; }
+    #en-url { position: absolute; left: 0; right: 0; top: 800px; text-align: center; font-family: "JetBrains Mono"; font-size: 34px; color: #8ea2ff; letter-spacing: 0.06em; }
+  </style>
+  <div id="root" data-composition-id="end" data-width="1920" data-height="1080">
+    <h1 class="hd" id="en-title"><span>Let’s</span> <span>build</span> <span>something.</span></h1>
+    <p id="en-url">adarshnair.in</p>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#en-title span", { opacity: 0.3, filter: "blur(6px)", color: "#5d6477" }, { opacity: 1, filter: "blur(0px)", color: "#ffffff", duration: 0.18, stagger: 0.09, ease: "power4.out" }, 1.4);
+    tl.fromTo("#en-url", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 2.3);
+    window.__timelines["end"] = tl;
+  </script>
+</template>
