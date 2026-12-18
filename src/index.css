@@ -6,75 +6,87 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
-    background: #faf8f5;
+    background: #07090d;
+    color-scheme: dark;
   }
 
   body {
-    @apply bg-paper text-body font-sans antialiased;
+    @apply text-text font-sans antialiased;
+    background: transparent;
     font-feature-settings: "cv11", "ss01";
   }
 
   h1, h2, h3 {
-    @apply text-ink;
+    @apply font-display text-white;
   }
 
   ::selection {
-    background: #dfe5fb;
-    color: #15171c;
+    background: rgba(91, 124, 255, 0.45);
+    color: #fff;
   }
 
   :focus-visible {
-    outline: 2px solid #2446c6;
+    outline: 2px solid #8ea2ff;
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
 }
 
 @layer components {
   .eyebrow {
-    @apply font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted;
+    @apply font-mono text-xs font-medium uppercase tracking-[0.1em] text-muted;
+  }
+  .glass {
+    @apply rounded-[14px] border border-line bg-glass shadow-glass backdrop-blur-[14px];
   }
   .chip {
-    @apply inline-flex items-center rounded-full border border-line bg-card px-2.5 py-1 text-xs font-medium text-body;
+    @apply inline-flex items-center rounded-full bg-white/[0.06] px-3 py-1 font-mono text-xs text-soft;
   }
   .btn {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors;
+    @apply inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold transition duration-200 hover:-translate-y-0.5;
   }
   .btn-primary {
-    @apply btn bg-ink text-white hover:bg-accent;
+    @apply btn bg-accent text-white hover:brightness-110;
   }
   .btn-ghost {
-    @apply btn border border-line bg-card text-ink hover:border-ink;
+    @apply btn border border-white/[0.18] text-text hover:border-white/40 hover:bg-white/[0.04];
   }
   .link {
-    @apply font-semibold text-accent underline decoration-accent/30 underline-offset-4 hover:decoration-accent;
+    @apply font-semibold text-light underline decoration-light/30 underline-offset-4 hover:decoration-light;
+  }
+  .h2 {
+    @apply m-0 max-w-[16ch] font-display text-[clamp(32px,3.4vw,44px)] font-medium leading-[1.1] tracking-[-0.02em] text-white;
+  }
+  .lede {
+    @apply mt-5 mb-0 max-w-[560px] text-[16px] leading-relaxed text-soft sm:text-[17px];
   }
 }
 
 @layer utilities {
-  /* Graph paper: fine and coarse grid lines that fade out toward the edges. */
-  .graph-paper {
-    background-image:
-      linear-gradient(rgba(36, 70, 198, 0.07) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(36, 70, 198, 0.07) 1px, transparent 1px),
-      linear-gradient(rgba(36, 70, 198, 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(36, 70, 198, 0.035) 1px, transparent 1px);
-    background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
-    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 60% 35%, #000 30%, transparent 80%);
-    mask-image: radial-gradient(ellipse 80% 70% at 60% 35%, #000 30%, transparent 80%);
-  }
-  .dot-grid {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
-    background-size: 20px 20px;
-  }
   .cursor-blink {
     animation: blink 1.1s steps(2, start) infinite;
   }
+  .text-balance { text-wrap: balance; }
 }
 
 @keyframes blink {
   to { visibility: hidden; }
 }
+
+/* Section sting: the number slides in, the title wipes on, a scan line passes. */
+.sting-num { display: inline-block; opacity: 0; transform: translateX(-14px); transition: opacity .5s cubic-bezier(.22,1,.36,1), transform .5s cubic-bezier(.22,1,.36,1); }
+.sting-title { display: inline-block; clip-path: inset(0 100% 0 0); transition: clip-path .7s cubic-bezier(.65,0,.35,1) .15s; }
+.sting-scan { position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: linear-gradient(90deg, transparent, #8ea2ff, transparent); transform: scaleX(0); transform-origin: left; opacity: 0; }
+.sting.in .sting-num { opacity: 1; transform: none; }
+.sting.in .sting-title { clip-path: inset(0 0 0 0); }
+.sting.in .sting-scan { animation: scan 1.2s cubic-bezier(.65,0,.35,1) .35s forwards; }
+@keyframes scan {
+  0% { transform: scaleX(0); opacity: 1; }
+  60% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+.no-webgl body { background: radial-gradient(80% 70% at 62% 38%, #101631 0%, #07090d 70%) fixed; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -83,4 +95,5 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .sting-num, .sting-title { opacity: 1; transform: none; clip-path: none; }
 }

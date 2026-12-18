@@ -1,40 +1,47 @@
-import { PERSON } from '../data/profile';
+import { PERSON, SKILLS } from '../data/profile';
 import { Reveal, Section } from './ui';
 
 const FACTS = [
     ['Now', 'Senior Data Science Manager (Lead Data Scientist), Yum! Digital & Technology'],
     ['Team', '9 data scientists and analysts'],
     ['Focus', 'LLM agents and RAG, personalisation, marketing science'],
+    ['Education', 'M.Tech, Robotics and Automation, IIIT Allahabad'],
+    ['Research', 'Two IEEE papers, 2025'],
     ['Based in', 'Bengaluru, India · remote'],
-    ['Studied', 'M.Tech, Robotics and Automation, IIIT Allahabad'],
 ];
 
 export default function About() {
     return (
-        <Section id="about" eyebrow="About" title="A data scientist who started as an engineer, and still ships like one.">
-            <div className="grid gap-12 lg:grid-cols-[220px_1fr] lg:gap-12">
-                <div className="hidden lg:block" />
-                <div className="grid gap-10 md:grid-cols-[1.3fr_1fr]">
-                    <Reveal className="space-y-5 text-[17px] leading-relaxed">
-                        <p className="m-0">{PERSON.summary}</p>
-                        <p className="m-0">I began at MAQ Software writing search and chatbot features on AWS, moved to Kvantum Inc. to build NLP and forecasting systems, and stayed through its acquisition by Yum! Brands. Since 2021 I have led data science at Yum!, where my team&apos;s work ranges from a recommender serving 7M+ requests a day across international markets to a GenAI agent that answers 85% of KFC India&apos;s customer inquiries on WhatsApp.</p>
-                        <p className="m-0">I care about the whole path: the maths, the data, the API and the people who use the result. I publish research with IEEE, build open tools in my spare time, and write about what I learn.</p>
-                    </Reveal>
-                    <Reveal delay={0.1}>
-                        <dl className="m-0 divide-y divide-line rounded-2xl border border-line bg-card">
-                            {FACTS.map(([k, v]) => (
-                                <div key={k} className="grid grid-cols-[88px_1fr] gap-3 px-5 py-3.5 text-sm">
-                                    <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted pt-0.5">{k}</dt>
-                                    <dd className="m-0 text-ink">{v}</dd>
-                                </div>
-                            ))}
-                            <div className="grid grid-cols-[88px_1fr] gap-3 px-5 py-3.5 text-sm">
-                                <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted pt-0.5">Speaks</dt>
-                                <dd className="m-0 text-ink">{PERSON.languages.map((l) => l.name).join(', ')}</dd>
-                            </div>
-                        </dl>
-                    </Reveal>
-                </div>
+        <Section id="about" n="01" eyebrow="About" title="A data scientist who started as an engineer, and still ships like one." titleClass="max-w-[18ch]">
+            <div className="max-w-[580px] space-y-5 text-[16px] leading-relaxed text-soft sm:text-[17px]">
+                <Reveal as="p" className="m-0">{PERSON.summary}</Reveal>
+                <Reveal as="p" className="m-0">I began at MAQ Software writing search and chatbot features on AWS, moved to Kvantum Inc. to build NLP and forecasting systems, and stayed through its acquisition by Yum! Brands. Since 2021 I have led data science at Yum!, where my team&apos;s work ranges from a recommender serving 7M+ requests a day across international markets to a GenAI agent that answers 85% of KFC India&apos;s customer inquiries on WhatsApp.</Reveal>
+                <Reveal as="p" className="m-0">I care about the whole path: the maths, the data, the API and the people who use the result. I publish research with IEEE, build open tools in my spare time, and write about what I learn.</Reveal>
+            </div>
+            <Reveal className="mt-10 max-w-[580px]">
+                <dl className="glass m-0 divide-y divide-line">
+                    {FACTS.map(([k, v]) => (
+                        <div key={k} className="grid grid-cols-[96px_1fr] gap-3 px-5 py-3.5 text-sm">
+                            <dt className="pt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">{k}</dt>
+                            <dd className="m-0 text-text">{v}</dd>
+                        </div>
+                    ))}
+                    <div className="grid grid-cols-[96px_1fr] gap-3 px-5 py-3.5 text-sm">
+                        <dt className="pt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">Speaks</dt>
+                        <dd className="m-0 text-text">{PERSON.languages.map((l) => l.name).join(', ')}</dd>
+                    </div>
+                </dl>
+            </Reveal>
+            <div id="skills" className="mt-16 max-w-[820px] scroll-mt-24">
+                <p className="eyebrow m-0">Toolkit · the tools I reach for</p>
+                <dl className="glass m-0 mt-4 divide-y divide-line">
+                    {SKILLS.map((s) => (
+                        <Reveal key={s.group} className="grid gap-3 px-5 py-4 sm:grid-cols-[170px_1fr]">
+                            <dt className="text-sm font-semibold text-white">{s.group}</dt>
+                            <dd className="m-0 flex flex-wrap gap-1.5">{s.items.map((t) => <span key={t} className={`chip ${s.group === 'GenAI' ? 'bg-genai/15 text-light' : ''}`}>{t}</span>)}</dd>
+                        </Reveal>
+                    ))}
+                </dl>
             </div>
         </Section>
     );
