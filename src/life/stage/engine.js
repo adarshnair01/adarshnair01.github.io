@@ -46,15 +46,6 @@ void main(){
   #include <colorspace_fragment>
 }`;
 
-export function hasWebGL() {
-    try {
-        const c = document.createElement('canvas');
-        return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
-    } catch {
-        return false;
-    }
-}
-
 // shapes: array of { pos, col, part } with the same N; one per chapter. part marks points the
 // page can highlight (journey cities), -1 elsewhere.
 export function createStage(canvas, shapes, { reduce = false, phone = false } = {}) {

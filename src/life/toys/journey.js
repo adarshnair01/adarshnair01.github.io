@@ -24,7 +24,7 @@ export function initJourney(root, { lenis = null, reduce = false, onStop = () =>
         g.fill(new Path2D(fallback));
         const d = g.getImageData(0, 0, W, H).data;
         const dots = [];
-        for (let y = 7; y < H; y += 14) for (let x = 7 + ((y / 14) % 2) * 7; x < W; x += 14) if (d[(y * W + x) * 4 + 3] > 120) dots.push(`<circle cx="${x}" cy="${y}" r="3.2"/>`);
+        for (let row = 0, y = 7; y < H; row++, y += 14) for (let x = 7 + (row % 2) * 7; x < W; x += 14) if (d[(y * W + x) * 4 + 3] > 120) dots.push(`<circle cx="${x}" cy="${y}" r="3.2"/>`);
         const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dot map of India with the cities Adarsh has lived in"><g class="land">${dots.join('')}</g>${CITY.map(([x, y], i) => (i === 5 ? '' : `<circle class="cty" data-i="${i}" cx="${x}" cy="${y}" r="9"/>`)).join('')}</svg>`;
         $('.jmap').innerHTML = svg;
         fbDots = [...root.querySelectorAll('.cty')];

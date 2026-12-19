@@ -3,7 +3,7 @@
 import { Color } from 'three';
 import { CITY } from '../../data/life.js';
 
-export const CHAPTERS = ['hero', 'journey', 'tech', 'chess', 'anime', 'messi', 'badminton', 'travel', 'family', 'end'];
+export const CHAPTERS = ['hero', 'journey', 'tech', 'chess', 'anime', 'messi', 'badminton', 'travel', 'end'];
 
 // Ink and one pastel-but-strong colour per chapter (dark enough to read on a pale ground).
 const INK = '#2b2748';
@@ -16,7 +16,6 @@ const TONE = {
     messi: ['#1f5fbf', '#b5174b', '#f2b134'],
     badminton: ['#20a77b', '#2b2748'],
     travel: ['#f29d38', '#3a7bd5'],
-    family: ['#ff6f91', '#ffb347', '#6c63ff'],
     end: ['#6c63ff', '#ff8fab'],
 };
 
@@ -251,21 +250,6 @@ function travel(N) {
     return b.dust();
 }
 
-function family(N) {
-    const b = make(N, 29);
-    const cs = C('family');
-    // A warm core and seven orbits around it.
-    for (let k = 0; k < N * 0.15; k++) b.add(b.gauss() * 0.22, b.gauss() * 0.22, b.gauss() * 0.22, cs[0]);
-    for (let o = 0; o < 7; o++) {
-        const R = 0.7 + o * 0.28, tilt = (o - 3) * 0.22;
-        for (let k = 0; k < N * 0.08; k++) {
-            const t = b.r() * Math.PI * 2;
-            b.add(Math.cos(t) * R, Math.sin(t) * R * Math.sin(0.5 + tilt) * 0.6, Math.sin(t) * R * 0.5, cs[o % cs.length]);
-        }
-    }
-    return b.dust();
-}
-
 function end(N) {
     const b = make(N, 31);
     const [a, p] = C('end');
@@ -285,5 +269,5 @@ function end(N) {
 }
 
 export function buildShapes(N, { india, narrow = false }) {
-    return [hero(N, narrow), journey(N, india), tech(N), chess(N), anime(N), messi(N), badminton(N), travel(N), family(N), end(N)];
+    return [hero(N, narrow), journey(N, india), tech(N), chess(N), anime(N), messi(N), badminton(N), travel(N), end(N)];
 }

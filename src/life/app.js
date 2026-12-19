@@ -1,4 +1,4 @@
-// Boots the /life page: smooth scroll and reveals, the particle stage, Ori the paper bird, the
+// Boots the /life page: smooth scroll and reveals, the particle stage, Ori the paper plane, the
 // hero fluid and the chapter toys. Shared by the real page (main.js) and design prototypes.
 import { gsap } from 'gsap';
 import { initMotion } from './motion.js';
@@ -6,10 +6,17 @@ import { initMagnet } from './magnet.js';
 import { initHero } from './toys/hero.js';
 import { initJourney } from './toys/journey.js';
 import { initChess } from './toys/chess.js';
-import { createPlayground } from './physics.js';
-import { hasWebGL } from './stage/engine.js';
+import { initMessi } from './toys/messi.js';
 
 const $ = (s) => document.querySelector(s);
+const hasWebGL = () => {
+    try {
+        const c = document.createElement('canvas');
+        return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+    } catch {
+        return false;
+    }
+};
 const mix = (a, b, t) => {
     const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
     const x = p(a), y = p(b);
@@ -75,18 +82,10 @@ export async function boot({ createWorker, india, extra } = {}) {
         });
     }
 
-    // Family playground.
-    const play = $('#play');
-    if (play) {
-        const fam = [['Mom', '#ffc1d3'], ['Dad', '#c9e4ff'], ['My wife', '#ffd6a8'], ['My brother', '#cfe9c8'], ['My father-in-law', '#e2d6ff'], ['My mother-in-law', '#ffe3a1']];
-        const fun = [['Anime', '#ffd0d7'], ['Football', '#cfdcff'], ['Chess', '#e3dcff'], ['Badminton', '#c8f0e0'], ['Travel', '#ffe4c2'], ['Tech', '#dcd8ff']];
-        const items = [
-            { label: 'Me', color: '#2b2748', ink: '#fff', me: true, size: 1.15 },
-            ...fam.map(([label, color]) => ({ label, color, home: true, size: 1.05 })),
-            ...fun.map(([label, color]) => ({ label, color, size: 0.85 })),
-        ];
-        const pg = createPlayground(play, items, { reduce });
-        $('#shake')?.addEventListener('click', () => pg.shake());
+    const messi = $('#messi');
+    if (messi) {
+        initMessi(messi, { reduce });
+        $('#kickit')?.addEventListener('click', () => messi.kick?.());
     }
 
     // Live time in Bengaluru.

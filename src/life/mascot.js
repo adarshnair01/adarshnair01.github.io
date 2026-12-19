@@ -50,7 +50,7 @@ const LINES = {
         'Follow me, I know this page by heart.',
     ],
     hero: ['Hi! I am Ori, a paper plane with opinions.', 'This is the personal side. Less work, more fun.'],
-    journey: ['Kannur roots, Bengaluru now. Quite the route.', 'Seven cities. Hyderabad got two visits.', 'Tap a city and the map jumps there.'],
+    journey: ['Kannur roots, Bengaluru now. Quite the route.', 'Six cities called home, plus Kannur roots.', 'Tap a city and the map jumps there.'],
     tech: ['Type something. Watch it turn into tokens.', 'Words in, tokens out. Try it!'],
     chess: ['Fancy a game? The bot plays for Adarsh.', 'I would play, but paper cannot hold a knight.'],
     anime: ['Shh. A moon and crows. Itachi territory.', 'Very dramatic chapter. I approve.'],
@@ -201,7 +201,7 @@ export function createMascot(el, { reduce = false, phone = false, status } = {})
         held.y = e.clientY;
         const now = performance.now();
         held.samples.push([now, e.clientX, e.clientY]);
-        while (held.samples.length > 2 && now - held.samples[0][0] > 100) held.samples.shift();
+        while (held.samples.length > 2 && now - held.samples[0][0] > 160) held.samples.shift();
         if (held.moved > 30 && !held.spoke) { held.spoke = true; say(pick(LINES.grab)); }
     });
     const release = (e) => {
@@ -213,7 +213,9 @@ export function createMascot(el, { reduce = false, phone = false, status } = {})
         if (!reduce) gsap.to(plane, { scale: 1, duration: 0.3 });
         const now = performance.now();
         if (held.moved < 8 && now - held.at < 350) { mode = 'free'; loop(); return; }
-        const s = held.samples.filter((p) => now - p[0] < 100);
+        // Throw speed from the last ~120 ms of movement (or the last two samples if events were sparse).
+        let s = held.samples.filter((p) => now - p[0] < 120);
+        if (s.length < 2 && now - held.samples[held.samples.length - 1][0] < 150) s = held.samples.slice(-2);
         const a = s[0], b = s[s.length - 1];
         let vx = 0, vy = 0;
         if (a && b && b[0] - a[0] > 8) {
