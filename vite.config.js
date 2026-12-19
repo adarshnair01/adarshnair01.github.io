@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -11,6 +12,11 @@ export default defineConfig({
   plugins: [react()],
   build: {
     rollupOptions: {
+      // Two pages: the work site at / and the personal page at /life/.
+      input: {
+        main: resolve(import.meta.dirname, 'index.html'),
+        life: resolve(import.meta.dirname, 'life/index.html'),
+      },
       output: {
         chunkFileNames: (chunk) => `assets/${fileName(chunk)}-[hash].js`,
         assetFileNames: (asset) => {

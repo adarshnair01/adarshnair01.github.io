@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/an-logo.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet" />
+  <meta name="theme-color" content="#EEE9FF" />
+  <title>Off the clock – Adarsh Nair</title>
+  <meta name="description" content="The side of Adarsh Nair outside work: a ride across India from Kannur to Bengaluru, Itachi, Messi, chess you can play against him, badminton, travel and family. An interactive three.js page." />
+  <meta name="author" content="Adarsh Nair" />
+  <link rel="canonical" href="https://adarshnair.in/life/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Adarsh Nair" />
+  <meta property="og:title" content="Off the clock – Adarsh Nair" />
+  <meta property="og:description" content="Anime, football, chess, badminton, travel and family. Play a game of chess against me, take a free kick and ride the route across India." />
+  <meta property="og:url" content="https://adarshnair.in/life/" />
+  <meta property="og:image" content="https://adarshnair.in/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Off the clock – Adarsh Nair" />
+  <meta name="twitter:image" content="https://adarshnair.in/og-image.jpg" />
+</head>
+
+<body data-tone="light">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <canvas id="trail" aria-hidden="true"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="tip" role="status"></div>
+  <div id="toast" aria-live="polite"></div>
+  <div class="top">
+    <a class="pill mag" href="/">← Back to work</a>
+    <nav class="dots" id="dots" aria-label="Scenes"></nav>
+  </div>
+
+  <main>
+    <section class="sec hero" data-name="Hello">
+      <div class="panel">
+        <div class="kick" id="hi">hi, I'm Adarsh</div>
+        <h1 id="title">Off the clock.</h1>
+        <p>Data scientist by day. Anime, football, chess, badminton and long train rides after hours. From Kannur, born in Ahmedabad, at home in Bengaluru.</p>
+        <div class="cta"><a class="btn ink mag" href="#journey">Ride the route ↓</a><button class="btn glass mag" id="spin" type="button">Spin the orbit</button></div>
+        <div class="hint">drag anywhere to spin · click an object to jump to it</div>
+      </div>
+    </section>
+
+    <section class="sec journey" id="journey" data-name="The journey">
+      <div class="sticky">
+        <div class="panel">
+          <div class="year" id="year">roots</div>
+          <div class="pc" id="pc"><small id="pcS"></small>
+            <h3 id="pcH"></h3>
+            <p id="pcP"></p>
+          </div>
+          <div class="stops" id="stops"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="tech" data-name="Tech">
+      <div class="panel">
+        <h2 class="scr">Tech</h2>
+        <p>I try the newest models and tools the week they land.</p>
+        <div class="typed" id="typed" aria-live="polite">› start typing…</div>
+        <div class="hint">type anything: the laptop answers in tokens</div>
+        <a class="btn glass mag" style="margin-top:12px" href="https://adarshnair.in/blog/">Read the blog →</a>
+      </div>
+    </section>
+
+    <section class="sec chess" id="chess" data-name="Chess">
+      <div class="panel">
+        <h2 class="scr">Chess</h2>
+        <p>I follow the top games and the big tournaments. Fancy a game? I'm the bot.</p>
+        <div><div class="seg" role="group" aria-label="Play as"><button type="button" data-side="w" class="on">White</button><button type="button" data-side="b">Black</button></div><div class="seg" role="group" aria-label="Level"><button type="button" data-lvl="easy">Easy</button><button type="button" data-lvl="medium" class="on">Medium</button><button type="button" data-lvl="hard">Hard</button></div></div>
+        <div class="say" aria-live="polite"><b>Adarsh:</b> <span id="cline">Your move.</span></div>
+        <ol class="mlist" id="cmoves" aria-label="Moves"></ol>
+        <div class="cta tight"><button class="btn sun" id="cnew" type="button">New game</button><button class="btn glass" id="cundo" type="button">Undo</button></div>
+        <div class="hint">click a piece, then a glowing square</div>
+      </div>
+    </section>
+
+    <section class="sec" id="itachi" data-name="Itachi">
+      <div class="panel">
+        <h2 class="scr">Itachi Uchiha</h2>
+        <p>My favourite character in Naruto. Calm, quiet, always a few moves ahead.</p>
+        <div class="hint">move through the crows · click to scatter them</div>
+      </div>
+    </section>
+
+    <section class="sec" id="messi" data-name="Messi">
+      <div class="panel">
+        <h2 class="scr">Messi</h2>
+        <p>Football fan, and a Messi fan before anything else. The Barcelona years most of all.</p>
+        <div class="stat"><div><b id="goals">0</b><span>goals</span></div><div><b id="bins">0</b><span>top bins</span></div></div>
+        <div class="hint">drag back from the ball and let go</div>
+        <button class="btn sun mag" id="autokick" type="button" style="margin-top:12px">Take the free kick</button>
+      </div>
+    </section>
+
+    <section class="sec" id="badminton" data-name="Badminton">
+      <div class="panel">
+        <h2 class="scr">Badminton</h2>
+        <p>The sport I actually play, not just watch.</p>
+        <div class="stat"><div><b id="rally">0</b><span>rally</span></div><div><b id="best">0</b><span>best</span></div></div>
+        <div class="hint">move left and right to control the near racket</div>
+      </div>
+    </section>
+
+    <section class="sec" id="travel" data-name="Travel">
+      <div class="panel">
+        <h2 class="scr">Travel</h2>
+        <p>Six cities called home so far. The trips in between are on Wander Notes.</p>
+        <div class="hint">drag to spin the globe</div>
+        <a class="btn glass mag" style="margin-top:12px" href="https://adarshnair.in/travel/">Read the travel stories →</a>
+      </div>
+    </section>
+
+    <section class="sec" id="family" data-name="Family">
+      <div class="panel">
+        <h2 class="scr">The people who make it all make sense.</h2>
+        <div class="chips"><span>Mom</span><span>Dad</span><span>My wife</span><span>My brother</span><span>My in-laws</span></div>
+        <div class="hint">hover the orbs around home</div>
+      </div>
+    </section>
+
+    <section class="sec end" data-name="Back to work">
+      <div class="panel">
+        <h2>Back on the clock?</h2>
+        <p>The work side lives on the main site: models, agents and the teams behind them.</p>
+        <a class="btn sun mag" href="/">Back to work →</a>
+      </div>
+    </section>
+  </main>
+  <footer>Map outline from @svg-maps/india (CC BY 4.0). The Messi and Itachi pieces are original fan art painted in code for this page.</footer>
+  <script type="module" src="/src/life/main.js"></script>
+</body>
+
+</html>

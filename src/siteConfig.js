@@ -11,6 +11,7 @@ export const LINKS = {
     email: 'mailto:adarshnair01@gmail.com',
     blog: 'https://adarshnair.in/blog/',
     travel: 'https://adarshnair.in/travel/',
+    life: '/life/',
     books: 'https://adarshnair.in/books/',
     travelator: 'https://adarshnair.in/travelator/',
     lyricsStudio: 'https://adarshnair.in/lyrics-studio/',
