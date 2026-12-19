@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Menu, Sparkles, X } from 'lucide-react';
-import { RESUME_URL } from '../siteConfig';
+import { LINKS, RESUME_URL } from '../siteConfig';
 
 const NAV = [
     { id: 'ai', label: 'GenAI' },
@@ -36,6 +36,7 @@ export default function Header({ onAsk }) {
                     {NAV.map((n) => (
                         <a key={n.id} href={`#${n.id}`} className="rounded-full px-3 py-2 text-sm font-medium text-soft transition-colors hover:text-white">{n.label}</a>
                     ))}
+                    <a href={LINKS.life} className="rounded-full px-3 py-2 text-sm font-medium text-light transition-colors hover:text-white">Off the clock</a>
                 </nav>
                 <div className="flex items-center gap-2">
                     <button type="button" onClick={onAsk} className="btn min-h-[40px] border border-accent/40 bg-accent/10 px-4 text-sm text-light hover:bg-accent/20">
@@ -55,6 +56,9 @@ export default function Header({ onAsk }) {
                             <span className="font-mono text-xs text-light">0{i + 2}</span>{n.label}
                         </a>
                     ))}
+                    <a href={LINKS.life} className="flex items-baseline gap-4 border-b border-line py-4 font-display text-[32px] font-medium text-white">
+                        <span className="font-mono text-xs text-light">↗</span>Off the clock
+                    </a>
                     <div className="mt-8 grid gap-3">
                         <button type="button" onClick={() => { setOpen(false); onAsk(); }} className="btn-primary w-full"><Sparkles size={16} aria-hidden="true" /> Ask about me</button>
                         <a href={RESUME_URL} target="_blank" rel="noopener noreferrer" className="btn-ghost w-full">Résumé</a>

@@ -1,4 +1,5 @@
 import { PERSON, SKILLS } from '../data/profile';
+import { LINKS } from '../siteConfig';
 import { Reveal, Section } from './ui';
 
 const FACTS = [
@@ -17,6 +18,7 @@ export default function About() {
                 <Reveal as="p" className="m-0">{PERSON.summary}</Reveal>
                 <Reveal as="p" className="m-0">I began at MAQ Software writing search and chatbot features on AWS, moved to Kvantum Inc. to build NLP and forecasting systems, and stayed through its acquisition by Yum! Brands. Since 2021 I have led data science at Yum!, where my team&apos;s work ranges from a recommender serving 7M+ requests a day across international markets to a GenAI agent that answers 85% of KFC India&apos;s customer inquiries on WhatsApp.</Reveal>
                 <Reveal as="p" className="m-0">I care about the whole path: the maths, the data, the API and the people who use the result. I publish research with IEEE, build open tools in my spare time, and write about what I learn.</Reveal>
+                <Reveal as="p" className="m-0">Outside work it&apos;s Itachi, Messi, chess, badminton and long train rides. That side has its own page: <a href={LINKS.life} className="font-semibold text-light underline decoration-accent/60 underline-offset-4 hover:text-white">Off the clock →</a></Reveal>
             </div>
             <Reveal className="mt-10 max-w-[580px]">
                 <dl className="glass m-0 divide-y divide-line">

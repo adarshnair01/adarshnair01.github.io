@@ -52,6 +52,7 @@ export default function Contact({ onAsk }) {
                     <a href={LINKS.blog} className="hover:text-white">Blog</a>
                     <a href={LINKS.books} className="hover:text-white">Books</a>
                     <a href={LINKS.travel} className="hover:text-white">Travel</a>
+                    <a href={LINKS.life} className="hover:text-white">Off the clock</a>
                     <a href={LINKS.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="hover:text-white"><Instagram size={18} /></a>
                 </nav>
             </div>
