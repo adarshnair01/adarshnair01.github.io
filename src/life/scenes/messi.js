@@ -1,56 +1,56 @@
-// Messi: a painted Barcelona night with the number 10 celebrating, both fingers to the sky,
-// above the stand; in front of it, a free kick to curl over a wall of three.
-import { paintBlaugranaSky, paintCrowd, paintMessi, paintRay } from '../paint.js';
+// Messi: an anime-style night at the stadium with the number 10, both fingers to the sky
+// (art made from Adarsh's photo by tools/anime.py, logos painted out); in front of it,
+// a free kick to curl over a wall of three.
+import { paintRay } from '../paint.js';
 
 export function buildMessi(ctx, g) {
     const { T, gsap, $, RM, mat, DARKM, glow, canvasTex, texOf, toast, camera } = ctx;
     const uT = { value: 0 };
-
-    /* painted backdrop in three depths, for parallax */
-    const plane = (canvas, w, h, x, y, z, extra = {}) => {
-        const m = new T.Mesh(new T.PlaneGeometry(w, h, extra.seg || 1, extra.seg || 1), new T.MeshBasicMaterial({ map: texOf(canvas), transparent: true, depthWrite: false, fog: false }));
-        m.position.set(x, y, z);
-        g.add(m);
-        return m;
+    const loader = new T.TextureLoader();
+    const load = (url) => {
+        const t = loader.load(url);
+        t.colorSpace = T.SRGBColorSpace;
+        t.anisotropy = 4;
+        return t;
     };
-    const skyP = plane(paintBlaugranaSky(), 180, 90, 0, 14, -62);
-    const figMat = new T.MeshBasicMaterial({ map: texOf(paintMessi()), transparent: true, depthWrite: false });
+
+    /* two painted depths for parallax: the stadium far back, the figure in front of it */
+    const skyP = new T.Mesh(new T.PlaneGeometry(100, 56.25), new T.MeshBasicMaterial({ map: load('/life/messi-bg.webp'), transparent: true, depthWrite: false }));
+    skyP.position.set(0, 14, -46);
+    g.add(skyP);
+    const figMat = new T.MeshBasicMaterial({ map: load('/life/messi-fig.webp'), transparent: true, depthWrite: false });
     figMat.onBeforeCompile = (sh) => {
         sh.uniforms.uT = uT;
-        // A slow breath and a little sway of the raised arms.
+        // A slow breath: the raised arms lift a touch.
         sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-            float arms = smoothstep(0.55, 0.9, uv.y);
-            transformed.x += sin(uT * 1.3) * 0.12 * arms * sign(uv.x - 0.5) * abs(uv.x - 0.5) * 2.0;
-            transformed.y += (sin(uT * 1.6) * 0.5 + 0.5) * 0.12 * smoothstep(0.2, 1.0, uv.y);`);
+            transformed.y += (sin(uT * 1.6) * 0.5 + 0.5) * 0.14 * smoothstep(0.35, 1.0, uv.y);`);
     };
-    // Standing on the pitch behind the goal, with the stand further back.
-    const FIG = { x: 0, y: 7.6, z: -26, w: 10.67, h: 16 };
-    const fig = new T.Mesh(new T.PlaneGeometry(FIG.w, FIG.h, 12, 18), figMat);
+    // The cut-out is 1498 x 1125 px; it stands on the pitch behind the goal.
+    const FIG = { x: 0, y: 6.6, z: -24, w: 19.97, h: 15 };
+    const fig = new T.Mesh(new T.PlaneGeometry(FIG.w, FIG.h, 8, 12), figMat);
     fig.position.set(FIG.x, FIG.y, FIG.z);
     g.add(fig);
-    const crowd = plane(paintCrowd(), 130, 30, 0, -2.8, -34);
 
-    // Light falling onto both raised fingertips.
+    // Light falling onto both raised fingertips (positions measured on the cut-out).
     const rayTex = texOf(paintRay());
-    // Fingertips sit at (172, 70) and (428, 70) on the 600 x 900 painting.
-    const tipY = FIG.y + (0.5 - 70 / 900) * FIG.h;
-    const rays = [172, 428].map((px) => {
-        const x = FIG.x + (px / 600 - 0.5) * FIG.w;
+    const rays = [[0.06, 0.059], [0.921, 0.103]].map(([u, v]) => {
+        const x = FIG.x + (u - 0.5) * FIG.w;
+        const y = FIG.y + (0.5 - v) * FIG.h;
         const m = new T.Mesh(new T.PlaneGeometry(1.4, 24), new T.MeshBasicMaterial({ map: rayTex, transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false }));
-        m.position.set(x, tipY + 12, FIG.z - 0.2);
+        m.position.set(x, y + 12, FIG.z - 0.2);
         g.add(m);
-        const tipGlow = glow(0xfff0c0, 1.8, 0.8);
-        tipGlow.position.set(x, tipY, FIG.z + 0.1);
+        const tipGlow = glow(0xfff0c0, 1.6, 0.8);
+        tipGlow.position.set(x, y, FIG.z + 0.1);
         g.add(tipGlow);
         return { m, tipGlow };
     });
-    const layers = [skyP, fig, crowd];
+    const layers = [skyP, fig];
 
     /* pitch, goal, net */
     const pitch = new T.Mesh(new T.PlaneGeometry(90, 80), new T.MeshBasicMaterial({
         map: canvasTex(512, 512, (c, w) => {
             for (let i = 0; i < 10; i++) {
-                c.fillStyle = i % 2 ? '#0d3326' : '#103d2e';
+                c.fillStyle = i % 2 ? '#1f7a4a' : '#26905a';
                 c.fillRect(0, (i * w) / 10, w, w / 10);
             }
         }),
@@ -152,6 +152,8 @@ export function buildMessi(ctx, g) {
     };
     $('#autokick').onclick = () => kick(18, -10, 25, 8);
 
+    ctx.inkify(g);
+
     return {
         down(e) {
             const sp = ball.getWorldPosition(new T.Vector3()).project(camera);
@@ -185,8 +187,7 @@ export function buildMessi(ctx, g) {
                 m.visible = tipGlow.visible = w > 0.01;
                 tipGlow.material.opacity = 0.8 * w;
             });
-            crowd.position.y = 2.6 + (RM ? 0 : Math.sin(t * 3) * 0.04);
-            rays.forEach(({ m }, i) => {
+                        rays.forEach(({ m }, i) => {
                 if (!gsap.isTweening(m.material)) m.material.opacity = (0.4 + Math.sin(t * 1.4 + i) * 0.15) * w;
             });
             if (st.drag) {

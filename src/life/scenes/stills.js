@@ -1,5 +1,5 @@
 // Without WebGL the page still shows the two paintings, composed onto flat canvases.
-import { paintBlaugranaSky, paintCrowd, paintMessi, paintInkClouds, paintItachi } from '../paint.js';
+import { paintInkClouds, paintItachi } from '../paint.js';
 
 function place(id, draw) {
     const sec = document.getElementById(id);
@@ -15,12 +15,22 @@ function place(id, draw) {
 
 export function stills() {
     try {
-        place('messi', (g) => {
-            g.drawImage(paintBlaugranaSky(), 0, 0, 1200, 800);
-            g.drawImage(paintMessi(), 400, 60, 400, 600);
-            g.drawImage(paintCrowd(), -100, 520, 1400, 350);
-        });
-        document.querySelector('#messi .still')?.setAttribute('aria-label', 'Painting: a number 10 in a blue and garnet striped shirt, seen from behind, both index fingers pointing to the sky');
+        const img = document.createElement('img');
+        img.src = '/life/messi-bg.webp';
+        img.className = 'still';
+        img.alt = 'Anime-style illustration: a number 10 in a blue and garnet striped shirt, seen from behind, both index fingers pointing to the sky';
+        const fig = new Image();
+        fig.src = '/life/messi-fig.webp';
+        fig.decode().then(() => {
+            const c = document.createElement('canvas');
+            c.width = 1600;
+            c.height = 900;
+            const g = c.getContext('2d');
+            g.drawImage(img, 0, 0, 1600, 900);
+            g.drawImage(fig, 1600 * 0.1367, 900 * 0.0208, 1600 * (0.7314 - 0.1367), 900 * (0.9766 - 0.0208));
+            img.src = c.toDataURL('image/webp', 0.9);
+        }).catch(() => {});
+        document.getElementById('messi')?.prepend(img);
         place('itachi', (g) => {
             g.fillStyle = '#07040a';
             g.fillRect(0, 0, 1200, 800);

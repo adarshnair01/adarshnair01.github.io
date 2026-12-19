@@ -26,8 +26,8 @@ export function buildChess(ctx, g) {
     const fromName = (s) => [s.charCodeAt(0) - 97, +s[1] - 1];
 
     /* board */
-    const LIGHT = new T.Color('#a996f0');
-    const DARK = new T.Color('#3a2f6e');
+    const LIGHT = new T.Color('#e9e4ff');
+    const DARK = new T.Color('#8a7fe0');
     const sq = new T.InstancedMesh(new T.BoxGeometry(SZ * 0.97, 0.08, SZ * 0.97), new T.MeshBasicMaterial(), 64);
     const m4 = new T.Matrix4();
     for (let r = 0; r < 8; r++) {
@@ -37,10 +37,10 @@ export function buildChess(ctx, g) {
         }
     }
     B.add(sq);
-    B.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(8 * SZ + 0.12, 0.1, 8 * SZ + 0.12)), new T.LineBasicMaterial({ color: 0xff9ad5 })).translateY(-0.04));
+    B.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(8 * SZ + 0.12, 0.1, 8 * SZ + 0.12)), new T.LineBasicMaterial({ color: 0x17121f })).translateY(-0.04));
     const frame = new T.Mesh(new T.BoxGeometry(8 * SZ + 0.34, 0.12, 8 * SZ + 0.34), mat(CHROME, 0x2a2350));
     frame.position.y = -0.1;
-    B.add(frame);
+    B.add(ctx.inkify(frame));
     // File and rank letters round the edge.
     const letter = (txt) => {
         const c = document.createElement('canvas');
@@ -69,7 +69,7 @@ export function buildChess(ctx, g) {
     knightHead.translate(0, 0.1, -0.06);
     const crossV = new T.BoxGeometry(0.035, 0.14, 0.035).translate(0, 0.69, 0);
     const crossH = new T.BoxGeometry(0.1, 0.035, 0.035).translate(0, 0.69, 0);
-    const MAT = { w: mat(HOLO, 0xfff7ee), b: mat(CHROME, 0x4b3d86) };
+    const MAT = { w: mat(HOLO, 0xfffaf0), b: mat(CHROME, 0x3b3160) };
     const pieceMesh = (type, color) => {
         const grp = new T.Group();
         grp.add(new T.Mesh(GEO[type], MAT[color]));
@@ -82,7 +82,7 @@ export function buildChess(ctx, g) {
             grp.add(new T.Mesh(crossV, MAT[color]));
             grp.add(new T.Mesh(crossH, MAT[color]));
         }
-        return grp;
+        return ctx.inkify(grp);
     };
     const pieces = new T.Group();
     B.add(pieces);

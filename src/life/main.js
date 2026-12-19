@@ -76,71 +76,58 @@ $$('#stops button').forEach((b) => (b.onclick = () => {
 }));
 
 const ptr = { x: innerWidth / 2, y: innerHeight / 2, in: false };
-const mags = $$('.mag');
 addEventListener('pointermove', (e) => {
     ptr.x = e.clientX;
     ptr.y = e.clientY;
     ptr.in = true;
-    if (RM) return;
-    mags.forEach((m) => {
-        const r = m.getBoundingClientRect();
-        const dx = ptr.x - (r.left + r.width / 2);
-        const dy = ptr.y - (r.top + r.height / 2);
-        const d = Math.hypot(dx, dy);
-        gsap.to(m, { x: d < 90 ? dx * 0.25 : 0, y: d < 90 ? dy * 0.3 : 0, duration: 0.4, ease: 'power3.out' });
-    });
 }, { passive: true });
 
-const tc = $('#trail');
-const tx = tc.getContext('2d');
-const trailPts = [];
-const coarse = matchMedia('(pointer: coarse)').matches;
-const sizeTrail = () => {
-    tc.width = innerWidth * devicePixelRatio;
-    tc.height = innerHeight * devicePixelRatio;
-};
-sizeTrail();
-addEventListener('resize', sizeTrail);
-function drawTrail() {
-    tx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-    tx.clearRect(0, 0, innerWidth, innerHeight);
-    if (RM || !ptr.in || coarse) return;
-    trailPts.push([ptr.x, ptr.y]);
-    if (trailPts.length > 22) trailPts.shift();
-    const dark = document.body.dataset.tone === 'dark';
-    tx.lineCap = 'round';
-    for (let k = 1; k < trailPts.length; k++) {
-        const a = k / trailPts.length;
-        tx.strokeStyle = dark ? `rgba(255,201,60,${a * 0.7})` : `rgba(91,63,208,${a * 0.5})`;
-        tx.lineWidth = a * 6;
-        tx.beginPath();
-        tx.moveTo(...trailPts[k - 1]);
-        tx.lineTo(...trailPts[k]);
-        tx.stroke();
+/* HyperFrames-style section intros: one paused timeline per panel, scrubbed by scroll so the
+   motion is seekable and always matches where the reader is. */
+const sectionTL = [];
+$$('.sec').forEach((sec, i) => {
+    const panel = sec.querySelector('.panel');
+    if (!panel || sec.classList.contains('hero')) return;
+    if (!sec.classList.contains('end') && !panel.querySelector('.idx')) {
+        const idx = document.createElement('div');
+        idx.className = 'idx';
+        idx.textContent = `${String(i).padStart(2, '0')} — ${sec.dataset.name}`;
+        panel.prepend(idx);
     }
-    tx.fillStyle = dark ? '#FFC93C' : '#5b3fd0';
-    tx.beginPath();
-    tx.arc(ptr.x, ptr.y, 4, 0, 7);
-    tx.fill();
+    const head = panel.querySelector('h2,.year');
+    const rest = [...panel.children].filter((c) => c !== head && !c.classList.contains('idx'));
+    const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+    tl.from(panel, { y: 40, opacity: 0, duration: 0.5 }, 0);
+    if (panel.querySelector('.idx')) tl.from(panel.querySelector('.idx'), { x: -20, opacity: 0, duration: 0.4 }, 0.1);
+    if (head) tl.fromTo(head, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.6, ease: 'power4.inOut' }, 0.15);
+    tl.from(rest, { y: 16, opacity: 0, stagger: 0.06, duration: 0.4 }, 0.35);
+    window.__timelines['sec-' + i] = tl;
+    sectionTL.push({ sec, tl });
+});
+function scrubSections() {
+    sectionTL.forEach(({ sec, tl }) => {
+        const r = sec.getBoundingClientRect();
+        const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * 0.75)));
+        tl.progress(RM ? 1 : p);
+    });
 }
 
-const GLYPHS = '!<>-_\\/[]{}=+*^?#ABCDEFXYZ01';
-function scramble(el) {
-    if (RM || el.dataset.done) return;
-    el.dataset.done = 1;
-    const fin = el.textContent;
-    let fr = 0;
-    const id = setInterval(() => {
-        fr++;
-        el.textContent = [...fin].map((c, k) => (c === ' ' ? ' ' : k < fr / 2 ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
-        if (fr / 2 >= fin.length) {
-            clearInterval(id);
-            el.textContent = fin;
-        }
-    }, 28);
+// Anime speed lines that flash when a new scene arrives.
+const speed = $('#speed');
+if (speed) {
+    const lines = [];
+    for (let i = 0; i < 90; i++) {
+        const a = (i / 90) * Math.PI * 2 + Math.random() * 0.05;
+        const r0 = 38 + Math.random() * 18;
+        const w = 0.25 + Math.random() * 0.9;
+        lines.push(`<path d="M${50 + Math.cos(a) * r0} ${50 + Math.sin(a) * r0} L${50 + Math.cos(a - 0.012 * w) * 90} ${50 + Math.sin(a - 0.012 * w) * 90} L${50 + Math.cos(a + 0.012 * w) * 90} ${50 + Math.sin(a + 0.012 * w) * 90}Z"/>`);
+    }
+    speed.innerHTML = lines.join('');
 }
-const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && scramble(e.target)), { threshold: 0.6 });
-$$('.scr').forEach((h) => io.observe(h));
+const flash = () => {
+    if (RM || !speed) return;
+    gsap.fromTo(speed, { opacity: 0.5, scale: 1.12 }, { opacity: 0, scale: 1, duration: 0.7, ease: 'power2.out' });
+};
 
 const toast = (t) => {
     const el = $('#toast');
@@ -209,36 +196,52 @@ function start() {
         t.anisotropy = 4;
         return t;
     }
-    function matcap(stops, hi = '#ffffff') {
-        return canvasTex(256, 256, (g, w) => {
-            const gr = g.createLinearGradient(0, 0, w, w);
-            stops.forEach((c, i) => gr.addColorStop(i / (stops.length - 1), c));
-            g.fillStyle = gr;
-            g.fillRect(0, 0, w, w);
-            if (g.createConicGradient) {
-                const cg = g.createConicGradient(1, w / 2, w / 2);
-                ['#ff9ad5', '#9fd8ff', '#c8ffb0', '#ffe39a', '#ff9ad5'].forEach((c, i) => cg.addColorStop(i / 4, c));
-                g.globalAlpha = 0.28;
-                g.fillStyle = cg;
-                g.fillRect(0, 0, w, w);
-                g.globalAlpha = 1;
+    // Cel-shaded matcap: three hard tone bands and a small specular glint, lit from the top left.
+    function toon(lit = 1) {
+        return canvasTex(128, 128, (g, w) => {
+            const img = g.createImageData(w, w);
+            const L = [-0.45, 0.6, 0.66];
+            for (let y = 0; y < w; y++) {
+                for (let x = 0; x < w; x++) {
+                    const nx = (x / (w - 1)) * 2 - 1;
+                    const ny = 1 - (y / (w - 1)) * 2;
+                    const r2 = nx * nx + ny * ny;
+                    const nz = Math.sqrt(Math.max(0, 1 - r2));
+                    const d = nx * L[0] + ny * L[1] + nz * L[2];
+                    let v = d > 0.5 ? 1 : d > 0.05 ? 0.8 : 0.58;
+                    if (d > 0.93) v = 1.18;
+                    v = Math.min(255, v * 230 * lit);
+                    const i = (y * w + x) * 4;
+                    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+                    img.data[i + 3] = 255;
+                }
             }
-            const r = g.createRadialGradient(w * 0.36, w * 0.3, 4, w * 0.36, w * 0.3, w * 0.42);
-            r.addColorStop(0, hi);
-            r.addColorStop(1, 'rgba(255,255,255,0)');
-            g.fillStyle = r;
-            g.fillRect(0, 0, w, w);
-            const e = g.createRadialGradient(w / 2, w / 2, w * 0.36, w / 2, w / 2, w * 0.5);
-            e.addColorStop(0, 'rgba(0,0,0,0)');
-            e.addColorStop(1, 'rgba(0,0,0,.45)');
-            g.fillStyle = e;
-            g.fillRect(0, 0, w, w);
+            g.putImageData(img, 0, 0);
         });
     }
-    const HOLO = matcap(['#ffffff', '#e3d9ff', '#bfe6ff', '#ffd9ec', '#fff1d6']);
-    const CHROME = matcap(['#ffffff', '#bcc6da', '#4a5268', '#dfe7f7', '#22283a']);
-    const DARKM = matcap(['#3b3f58', '#1b1e2c', '#0d0f18', '#2a2e44', '#090a10'], '#8b93b5');
+    const HOLO = toon(1.05);
+    const CHROME = toon(0.95);
+    const DARKM = toon(0.42);
     const mat = (t, c = 0xffffff, o = {}) => new T.MeshMatcapMaterial({ matcap: t, color: c, ...o });
+    // Anime ink outline: an inverted hull pushed out along the normals, drawn back faces only.
+    const INK = new T.MeshBasicMaterial({ color: 0x17121f, side: T.BackSide });
+    INK.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normal * 0.022;');
+    };
+    const noRay = () => {};
+    const inkify = (root) => {
+        const list = [];
+        root.traverse((o) => {
+            if (o.isMesh && !o.isInstancedMesh && !o.userData.ink && !o.material.transparent && o.geometry.attributes.normal && o.material.isMeshMatcapMaterial) list.push(o);
+        });
+        list.forEach((o) => {
+            const m = new T.Mesh(o.geometry, INK);
+            m.userData.ink = true;
+            m.raycast = noRay;
+            o.add(m);
+        });
+        return root;
+    };
     const GLOW = canvasTex(128, 128, (g, w) => {
         const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
         r.addColorStop(0, 'rgba(255,255,255,1)');
@@ -300,14 +303,49 @@ function start() {
         return out;
     }
 
-    /* sky: screen-space gradient from holo day to neon night, then sunset */
-    const SKY = [['#F4F1FF', '#FFE7D1', 1, 0], ['#D6EAFF', '#FFE0B6', 0.6, 0], ['#7d6bd0', '#ffad86', 0.15, 0.15], ['#2c2160', '#7a4a8e', 0, 0.55], ['#05040c', '#1d0a2c', 0, 1], ['#06102e', '#3a0a2a', 0, 0.85], ['#03060e', '#121a40', 0, 0.9], ['#141d47', '#6a57a4', 0.1, 0.55], ['#ff8550', '#ffd27a', 0.35, 0], ['#07090d', '#141826', 0, 0.7]];
+    /* sky: a painted anime sky, cel-banded gradient and hard-edged clouds in two parallax layers */
+    // [top, bottom, cloud amount, cloud colour, stars]
+    const SKY = [
+        ['#4aa8ff', '#d4ecff', 0.95, '#ffffff', 0],
+        ['#6cb6ff', '#ffe2b0', 0.75, '#fff7ea', 0],
+        ['#4652c8', '#ff9fae', 0.55, '#ffd8e2', 0.1],
+        ['#232a72', '#8467c4', 0.4, '#b7a5ff', 0.45],
+        ['#0b0817', '#3c0c22', 0.35, '#3a1730', 0.9],
+        ['#0a1846', '#3b0f42', 0.1, '#2a3270', 0.4],
+        ['#06122f', '#1b386a', 0.2, '#2b4a86', 0.75],
+        ['#1a2968', '#e88b78', 0.45, '#ffc4aa', 0.4],
+        ['#ff9550', '#ffe2a2', 0.85, '#fff1d6', 0],
+        ['#0a0f2c', '#272c66', 0.25, '#3a4080', 0.6],
+    ];
     const TONE = ['light', 'light', 'dark', 'dark', 'dark', 'dark', 'dark', 'dark', 'light', 'dark'];
-    const skyU = { uTop: { value: new T.Color() }, uBot: { value: new T.Color() }, uHolo: { value: 1 }, uTime: { value: 0 } };
+    const skyU = { uTop: { value: new T.Color() }, uBot: { value: new T.Color() }, uCloud: { value: new T.Color() }, uAmt: { value: 1 }, uTime: { value: 0 }, uScroll: { value: 0 }, uAsp: { value: 1 } };
     const sky = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
         uniforms: skyU, depthWrite: false, depthTest: false,
         vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-        fragmentShader: 'uniform vec3 uTop,uBot;uniform float uHolo,uTime;varying vec2 v;void main(){vec3 c=mix(uBot,uTop,smoothstep(0.,1.,v.y));float b=sin(v.x*6.+v.y*9.+uTime*.4)*.5+.5;vec3 h=.5+.5*cos(6.28*(vec3(0.,.33,.67)+b*.6+v.y*.3));c=mix(c,c*.82+h*.24,uHolo*.55*(1.-v.y*.4));gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}',
+        fragmentShader: `uniform vec3 uTop,uBot,uCloud;uniform float uAmt,uTime,uScroll,uAsp;varying vec2 v;
+            float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+            float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+            float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<3;i++){s+=a*n(p);p*=2.03;a*=.45;}return s;}
+            vec3 layer(vec3 c,vec2 p,float th,float a){
+                float cl=fbm(p);
+                float m=smoothstep(th,th+.012,cl)*a;
+                float under=step(cl,fbm(p+vec2(0.,.05))-.015);
+                vec3 cc=mix(uCloud,mix(uCloud,uBot,.42),under);
+                float rim=smoothstep(th+.012,th+.03,cl);
+                cc=mix(cc*.93,cc,rim);
+                return mix(c,cc,m);
+            }
+            void main(){
+                float g=smoothstep(0.,1.,v.y);
+                float band=floor(g*7.)/7.;
+                vec3 c=mix(uBot,uTop,mix(g,band,.45));
+                vec2 q=vec2(v.x*uAsp,v.y);
+                float th=.6-uAmt*.16;
+                c=layer(c,q*.8+vec2(uTime*.004,uScroll*.35+7.),th+.04,.55*step(.01,uAmt));
+                c=layer(c,q*1.3+vec2(uTime*.01,uScroll*.9),th,step(.01,uAmt)*smoothstep(-.1,.5,v.y));
+                gl_FragColor=vec4(c,1.);
+                #include <colorspace_fragment>
+            }`,
     }));
     sky.frustumCulled = false;
     sky.renderOrder = -10;
@@ -356,7 +394,7 @@ function start() {
         return o;
     };
     const st = { active: 0 };
-    const ctx = { T, gsap, $, RM, K, camera, renderer, mat, HOLO, CHROME, DARKM, GLOW, glow, canvasTex, texOf, shapes, toast, ptr, st, planeHit, hits, ANCH, KNIGHT };
+    const ctx = { T, gsap, $, RM, K, inkify, camera, renderer, mat, HOLO, CHROME, DARKM, GLOW, glow, canvasTex, texOf, shapes, toast, ptr, st, planeHit, hits, ANCH, KNIGHT };
     const S = {};
 
     /* 0 hero: holo clock ring and six orbiting interest objects */
@@ -447,7 +485,7 @@ function start() {
         map.rotation.x = -Math.PI / 2;
         g.add(map);
         const sh = shapes(INDIA.d, tf);
-        map.add(new T.Mesh(new T.ExtrudeGeometry(sh, { depth: 0.16, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 2 }), mat(HOLO, 0xdfeaff, { transparent: true, opacity: 0.92 })));
+        map.add(new T.Mesh(new T.ExtrudeGeometry(sh, { depth: 0.16, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 2 }), mat(HOLO, 0xf3e6c8)));
         sh.forEach((s) => {
             const p = s.getPoints();
             map.add(new T.LineLoop(new T.BufferGeometry().setFromPoints(p.map((v) => new T.Vector3(v.x, v.y, 0.21))), new T.LineBasicMaterial({ color: 0x5b7cff, transparent: true, opacity: 0.9 })));
@@ -742,6 +780,8 @@ function start() {
         S.end = { p };
     }
 
+    [G[0], G[1], G[2], G[6], G[8]].forEach(inkify);
+
     /* ---------- interaction ---------- */
     let down = null;
     const onCanvas = (e) => !e.target.closest('.panel,.top,a,button');
@@ -838,6 +878,7 @@ function start() {
         const ai = Math.round(F);
         if (ai !== st.active || first) {
             st.active = ai;
+            if (!first) flash();
             document.body.dataset.tone = TONE[ai];
             $$('#dots button').forEach((b, k) => b.classList.toggle('on', k === ai));
         }
@@ -848,9 +889,12 @@ function start() {
         const b = SKY[i1];
         skyU.uTop.value.copy(cA.set(a[0])).lerp(cB.set(b[0]), k);
         skyU.uBot.value.copy(cA.set(a[1])).lerp(cB.set(b[1]), k);
-        skyU.uHolo.value = a[2] + (b[2] - a[2]) * k;
-        skyU.uTime.value = t;
-        stars.material.opacity = a[3] + (b[3] - a[3]) * k;
+        skyU.uAmt.value = a[2] + (b[2] - a[2]) * k;
+        skyU.uCloud.value.copy(cA.set(a[3])).lerp(cB.set(b[3]), k);
+        skyU.uTime.value = RM ? 0 : t;
+        skyU.uScroll.value = scrollY / innerHeight;
+        skyU.uAsp.value = camera.aspect;
+        stars.material.opacity = a[4] + (b[4] - a[4]) * k;
         stars.rotation.y = t * 0.01;
         camFor(i0, i0 === ss.i ? local : i0 === 1 ? 1 : 0, camP, camL);
         if (k > 0) {
@@ -1023,7 +1067,7 @@ function start() {
         }
         if (G[9].visible) S.end.p.rotation.set(t * 0.3, t * 0.5, 0);
         if (!down) hover();
-        drawTrail();
+        scrubSections();
         renderer.render(scene, camera);
     }
     requestAnimationFrame(frame);
